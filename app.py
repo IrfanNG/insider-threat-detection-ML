@@ -255,9 +255,13 @@ def inject_design_system() -> None:
         }}
         section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
             margin: 0 !important;
-            padding: 14px 15px 18px 15px !important;
+            padding: 14px 5px 18px 5px !important;
             width: 100% !important;
             box-sizing: border-box !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stTooltipHoverTarget"] {{
+            width: 100% !important;
+            justify-content: flex-start !important;
         }}
 
         /* Expanded state reveal */
@@ -268,11 +272,11 @@ def inject_design_system() -> None:
             animation: sbExpandReveal 200ms var(--sb-ease) both;
         }}
 
-        /* Collapsed 66px icon-rail state — exact same left padding, exact same active style, exact same Y rhythm */
+        /* Collapsed 68px icon-rail state — exact same left padding, exact same active style, exact same Y rhythm */
         section[data-testid="stSidebar"]:has(.sb-state-collapsed) {{
-            width: 66px !important;
-            min-width: 66px !important;
-            max-width: 66px !important;
+            width: 68px !important;
+            min-width: 68px !important;
+            max-width: 68px !important;
         }}
         section[data-testid="stSidebar"]:has(.sb-state-collapsed) button[data-testid^="stBaseButton-"] {{
             padding: 0 !important;
