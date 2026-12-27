@@ -231,7 +231,7 @@ def inject_design_system() -> None:
             max-width: 1520px;
         }}
 
-        /* Sidebar shell with persistent smooth width/padding transitions */
+        /* Sidebar shell with persistent smooth width/padding transitions (pixel-locked 262px <-> 66px) */
         section[data-testid="stSidebar"] {{
             background-color: #FFFFFF !important;
             border-right: 1px solid var(--border) !important;
@@ -249,52 +249,37 @@ def inject_design_system() -> None:
         section[data-testid="stSidebar"] > div:first-child {{
             width: 100% !important;
             padding-top: 0.9rem !important;
-            padding-left: 0.85rem !important;
-            padding-right: 0.85rem !important;
+            padding-left: 14px !important;
+            padding-right: 14px !important;
             overflow-x: hidden !important;
-            transition:
-                padding-left var(--sb-dur) var(--sb-ease),
-                padding-right var(--sb-dur) var(--sb-ease) !important;
         }}
 
         /* Expanded state reveal */
-        section[data-testid="stSidebar"]:has(.sb-state-expanded) .sidebar-brand-row,
+        section[data-testid="stSidebar"]:has(.sb-state-expanded) .sidebar-brand-text,
         section[data-testid="stSidebar"]:has(.sb-state-expanded) .sidebar-nav-group,
         section[data-testid="stSidebar"]:has(.sb-state-expanded) .sidebar-status-card,
         section[data-testid="stSidebar"]:has(.sb-state-expanded) [data-testid="stExpander"] {{
-            animation: sbExpandReveal 220ms var(--sb-ease) both;
-        }}
-        section[data-testid="stSidebar"]:has(.sb-state-expanded) button[data-testid^="stBaseButton-"] {{
             animation: sbExpandReveal 200ms var(--sb-ease) both;
         }}
 
-        /* Collapsed 72px icon-rail state (driven purely by marker class -> smooth CSS transition!) */
+        /* Collapsed 66px icon-rail state — exact same left padding, exact same active style, exact same Y rhythm */
         section[data-testid="stSidebar"]:has(.sb-state-collapsed) {{
-            width: 72px !important;
-            min-width: 72px !important;
-            max-width: 72px !important;
-        }}
-        section[data-testid="stSidebar"]:has(.sb-state-collapsed) > div:first-child {{
-            padding-left: 0.55rem !important;
-            padding-right: 0.55rem !important;
+            width: 66px !important;
+            min-width: 66px !important;
+            max-width: 66px !important;
         }}
         section[data-testid="stSidebar"]:has(.sb-state-collapsed) button[data-testid^="stBaseButton-"] {{
-            padding: 0.42rem 0 !important;
-            justify-content: center !important;
+            padding: 0 !important;
+            width: 36px !important;
+            min-width: 36px !important;
+            max-width: 36px !important;
+            height: 36px !important;
             min-height: 36px !important;
-            animation: sbRailReveal 220ms var(--sb-ease) both;
+            justify-content: center !important;
         }}
         section[data-testid="stSidebar"]:has(.sb-state-collapsed) button[data-testid^="stBaseButton-"] > div {{
             justify-content: center !important;
-        }}
-        section[data-testid="stSidebar"]:has(.sb-state-collapsed) button[data-testid="stBaseButton-primary"] {{
-            background-color: #18181B !important;
-            border-color: #18181B !important;
-            color: #FAFAFA !important;
-        }}
-        section[data-testid="stSidebar"]:has(.sb-state-collapsed) button[data-testid="stBaseButton-primary"]:hover {{
-            background-color: #27272A !important;
-            color: #FAFAFA !important;
+            gap: 0 !important;
         }}
         .sb-state-expanded, .sb-state-collapsed {{
             display: none;
@@ -313,12 +298,13 @@ def inject_design_system() -> None:
         .sidebar-brand-row {{
             display: flex;
             align-items: center;
-            gap: 9px;
-            padding: 2px 0;
+            gap: 10px;
+            height: 36px;
+            padding: 0;
         }}
         .sidebar-brand-icon {{
-            width: 32px;
-            height: 32px;
+            width: 36px;
+            height: 36px;
             border-radius: 8px;
             background: var(--primary);
             color: var(--primary-fg);
@@ -327,24 +313,23 @@ def inject_design_system() -> None:
             justify-content: center;
             flex-shrink: 0;
         }}
-        .sidebar-brand-icon-center {{
-            margin: 0 auto 6px auto;
-        }}
         .sidebar-brand-title {{
             font-size: 13.5px;
             font-weight: 700;
             color: var(--fg);
             line-height: 1.2;
             letter-spacing: -0.02em;
+            white-space: nowrap;
         }}
         .sidebar-brand-sub {{
             font-size: 11px;
             color: var(--muted-fg);
             line-height: 1.25;
+            white-space: nowrap;
         }}
         .sidebar-divider {{
             border-top: 1px solid var(--border);
-            margin: 8px 0 6px 0;
+            margin: 8px 0 4px 0;
         }}
         .sidebar-nav-group {{
             font-size: 10px;
@@ -353,35 +338,53 @@ def inject_design_system() -> None:
             letter-spacing: 0.07em;
             color: #A1A1AA;
             margin: 0 !important;
-            padding: 9px 0 3px 10px;
-            line-height: 1.3;
+            padding: 10px 0 0 9px;
+            height: 26px;
+            line-height: 16px;
             display: block;
+            white-space: nowrap;
+        }}
+        .rail-group-sep {{
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+        }}
+        .rail-group-sep::after {{
+            content: "";
+            display: block;
+            width: 18px;
+            height: 1px;
+            background: #E4E4E7;
         }}
 
-        /* Sidebar nav buttons */
+        /* Sidebar nav buttons — exact 36px height & aligned icon x-axis in both modes */
         section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] {{
             display: flex !important;
             justify-content: flex-start !important;
             align-items: center !important;
             text-align: left !important;
             border-radius: 7px !important;
-            padding: 0.36rem 0.65rem !important;
+            padding: 0 10px 0 8px !important;
             font-size: 13px !important;
-            min-height: 35px !important;
+            height: 36px !important;
+            min-height: 36px !important;
             box-shadow: none !important;
-            transition: background-color 0.12s ease, color 0.12s ease !important;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
         }}
         section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] > div {{
             width: 100% !important;
             display: flex !important;
             justify-content: flex-start !important;
             align-items: center !important;
-            gap: 8px !important;
+            gap: 10px !important;
         }}
         section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] p {{
             text-align: left !important;
             margin: 0 !important;
             font-size: 13px !important;
+            white-space: nowrap !important;
         }}
         section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] {{
             background-color: transparent !important;
@@ -494,14 +497,14 @@ def inject_design_system() -> None:
             color: var(--fg);
             font-weight: 600;
         }}
-        div.console-header h1.console-title {{
-            font-size: 19px !important;
-            font-weight: 700 !important;
-            color: var(--fg) !important;
-            letter-spacing: -0.025em !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            line-height: 1.25 !important;
+        .console-title {{
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--fg);
+            letter-spacing: -0.025em;
+            margin: 0;
+            padding: 0;
+            line-height: 1.25;
         }}
         .console-sub {{
             font-size: 12.5px;
@@ -1245,18 +1248,33 @@ if not st.session_state.get("data_loaded") and not st.session_state.get("manuall
 uploader_key = st.session_state.get("uploader_key", 0)
 data_is_loaded = bool(st.session_state.get("data_loaded"))
 
-# ==================== SIDEBAR (EXPANDED <-> 72px ICON RAIL) ====================
+# ==================== SIDEBAR (PIXEL-LOCKED 262px <-> 66px ICON RAIL) ====================
 with st.sidebar:
+    # 1. Persistent Brand Row (exact same 36px height & left x=14px in both states)
     if sidebar_collapsed:
-        # Hidden marker triggers smooth CSS :has(.sb-state-collapsed) width glide
         st.markdown(
             f'<div class="sb-state-collapsed"></div>'
-            f'<div class="sidebar-brand-icon sidebar-brand-icon-center">{ICONS["shield"]}</div>',
+            f'<div class="sidebar-brand-row">'
+            f'<div class="sidebar-brand-icon">{ICONS["shield"]}</div>'
+            f"</div>",
             unsafe_allow_html=True,
         )
+    else:
+        st.markdown(
+            f'<div class="sb-state-expanded"></div>'
+            f'<div class="sidebar-brand-row">'
+            f'<div class="sidebar-brand-icon">{ICONS["shield"]}</div>'
+            f'<div class="sidebar-brand-text"><div class="sidebar-brand-title">Insider Threat ML</div>'
+            f'<div class="sidebar-brand-sub">Security Console</div></div>'
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+
+    # 2. Persistent Toggle Row (exact same Y slot & X icon alignment in both states)
+    if sidebar_collapsed:
         if _icon_button(
             "",
-            key="sb_expand_btn",
+            key="sb_toggle_btn",
             icon=":material/left_panel_open:",
             fallback_label="»",
             help_text="Expand sidebar",
@@ -1264,25 +1282,44 @@ with st.sidebar:
         ):
             st.session_state["sidebar_collapsed"] = False
             st.rerun()
+    else:
+        if _icon_button(
+            "Collapse sidebar",
+            key="sb_toggle_btn",
+            icon=":material/left_panel_close:",
+            fallback_label="« Collapse sidebar",
+            help_text="Collapse to icon bar",
+            btn_type="secondary",
+        ):
+            st.session_state["sidebar_collapsed"] = True
+            st.rerun()
 
-        st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
+    st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
 
-        for _, items in NAV_GROUPS:
-            for page_id, page_label, mat_icon, short_code in items:
-                is_active = st.session_state["active_page"] == page_id
-                if _icon_button(
-                    "",
-                    key=f"rail_nav_{page_id}",
-                    icon=mat_icon,
-                    fallback_label=short_code,
-                    help_text=page_label,
-                    btn_type="primary" if is_active else "secondary",
-                ):
-                    st.session_state["active_page"] = page_id
-                    st.rerun()
+    # 3. Pixel-Locked Navigation Groups (exact same 26px header/sep height & 36px button height)
+    for group_label, items in NAV_GROUPS:
+        if sidebar_collapsed:
+            st.markdown('<div class="rail-group-sep"></div>', unsafe_allow_html=True)
+        else:
+            st.markdown(f'<div class="sidebar-nav-group">{html.escape(group_label)}</div>', unsafe_allow_html=True)
 
-        st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
+        for page_id, page_label, mat_icon, short_code in items:
+            is_active = st.session_state["active_page"] == page_id
+            if _icon_button(
+                "" if sidebar_collapsed else page_label,
+                key=f"nav_{page_id}",
+                icon=mat_icon,
+                fallback_label=short_code if sidebar_collapsed else page_label,
+                help_text=page_label if sidebar_collapsed else None,
+                btn_type="primary" if is_active else "secondary",
+            ):
+                st.session_state["active_page"] = page_id
+                st.rerun()
 
+    st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
+
+    # 4. Data Source Controls (aligned icon button when collapsed -> full expander when expanded)
+    if sidebar_collapsed:
         if _icon_button(
             "",
             key="rail_data_btn",
@@ -1294,48 +1331,7 @@ with st.sidebar:
             st.session_state["sidebar_collapsed"] = False
             st.session_state["open_data_expander"] = True
             st.rerun()
-
     else:
-        # Hidden marker triggers smooth CSS :has(.sb-state-expanded) width glide
-        st.markdown('<div class="sb-state-expanded"></div>', unsafe_allow_html=True)
-        # Full 262px Professional Dashboard Sidebar
-        b_col, t_col = st.columns([4.2, 1.1])
-        with b_col:
-            st.markdown(
-                f'<div class="sidebar-brand-row">'
-                f'<div class="sidebar-brand-icon">{ICONS["shield"]}</div>'
-                f'<div><div class="sidebar-brand-title">Insider Threat ML</div>'
-                f'<div class="sidebar-brand-sub">Security Console</div></div>'
-                f"</div>",
-                unsafe_allow_html=True,
-            )
-        with t_col:
-            if _icon_button(
-                "",
-                key="sb_collapse_btn",
-                icon=":material/left_panel_close:",
-                fallback_label="«",
-                help_text="Collapse to icon bar",
-                btn_type="secondary",
-            ):
-                st.session_state["sidebar_collapsed"] = True
-                st.rerun()
-
-        st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
-
-        for group_label, items in NAV_GROUPS:
-            st.markdown(f'<div class="sidebar-nav-group">{html.escape(group_label)}</div>', unsafe_allow_html=True)
-            for page_id, page_label, mat_icon, _ in items:
-                is_active = st.session_state["active_page"] == page_id
-                if _icon_button(
-                    page_label,
-                    key=f"nav_{page_id}",
-                    icon=mat_icon,
-                    btn_type="primary" if is_active else "secondary",
-                ):
-                    st.session_state["active_page"] = page_id
-                    st.rerun()
-
         exp_default = (not data_is_loaded) or bool(st.session_state.get("open_data_expander", False))
         st.session_state["open_data_expander"] = False
 
@@ -1437,7 +1433,7 @@ with st.sidebar:
             smote_txt = "Applied" if meta_sb["smote_applied"] else "Skipped"
             st.markdown(
                 f'<div class="sidebar-status-card">'
-                f'<div class="sidebar-nav-group" style="padding:0 0 4px 0;">Active Run</div>'
+                f'<div class="sidebar-nav-group" style="padding:0 0 4px 0;height:auto;">Active Run</div>'
                 f'<div class="sidebar-status-row"><span class="sidebar-status-k">Dataset</span><span class="sidebar-status-v" title="{html.escape(st.session_state["source_label"])}">{html.escape(st.session_state["source_label"])}</span></div>'
                 f'<div class="sidebar-status-row"><span class="sidebar-status-k">Split</span><span class="sidebar-status-v">70% / 30%</span></div>'
                 f'<div class="sidebar-status-row"><span class="sidebar-status-k">SMOTE</span><span class="sidebar-status-v">{smote_txt}</span></div>'
@@ -1450,7 +1446,7 @@ if not st.session_state.get("data_loaded"):
     st.markdown(
         '<div class="console-header">'
         '<div><div class="breadcrumb">Security Console <span>/</span> <span class="breadcrumb-cur">No Dataset</span></div>'
-        '<h1 class="console-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>'
+        '<div class="console-title">An Intelligent System for Insider Threat Detection Using Machine Learning</div>'
         '<p class="console-sub">Open Data Source &amp; Generator in the sidebar to generate synthetic logs, upload CSV, or load Wazuh JSON.</p></div>'
         "</div>",
         unsafe_allow_html=True,
@@ -1481,7 +1477,7 @@ st.markdown(
     f'<div class="console-header">'
     f'<div>'
     f'<div class="breadcrumb">Insider Threat Detection <span>/</span> {html.escape(page_group)} <span>/</span> <span class="breadcrumb-cur">{html.escape(page_title)}</span></div>'
-    f'<h1 class="console-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>'
+    f'<div class="console-title">An Intelligent System for Insider Threat Detection Using Machine Learning</div>'
     f'<p class="console-sub">Dual-layer SIEM engine — Rule-Based Layer 1, SMOTE-balanced ML Layer 2, and 0–100 Intelligent Risk Scoring.</p>'
     f"</div>"
     f'<div class="header-chips">'
