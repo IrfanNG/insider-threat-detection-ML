@@ -246,16 +246,18 @@ def inject_design_system() -> None:
                 min-width var(--sb-dur) var(--sb-ease),
                 max-width var(--sb-dur) var(--sb-ease) !important;
         }}
-        section[data-testid="stSidebar"] > div:first-child {{
+        section[data-testid="stSidebar"] > div:first-child,
+        section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
             width: 100% !important;
-            padding-top: 0 !important;
-            padding-left: 0 !important;
-            padding-right: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
             overflow-x: hidden !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
+            margin: 0 !important;
             padding: 14px 15px 18px 15px !important;
             width: 100% !important;
+            box-sizing: border-box !important;
         }}
 
         /* Expanded state reveal */
