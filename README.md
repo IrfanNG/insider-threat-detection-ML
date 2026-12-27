@@ -16,6 +16,7 @@ insider-threat-detection/
 ├── data/
 │   └── sample_logs.csv    # Bundled sample CSV logs
 ├── docs/
+│   ├── PRD.md                    # Master Product Requirements Document (locked scope & checklist)
 │   └── PHASE_1_DOCUMENTATION.md
 └── khai/
     └── CLIENT_FIRST_TIME_RUN_GUIDE.md
