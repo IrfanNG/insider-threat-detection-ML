@@ -167,57 +167,12 @@ def _icon_button(
     return st.button(label or fallback_label, **kwargs)
 
 
-def inject_design_system(sidebar_collapsed: bool) -> None:
-    """Inject SOC enterprise CSS including true 68px icon-rail collapsed sidebar."""
-    if sidebar_collapsed:
-        sidebar_width_css = """
-        section[data-testid="stSidebar"] {
-            width: 72px !important;
-            min-width: 72px !important;
-            max-width: 72px !important;
-            transition: width 0.18s ease !important;
-        }
-        section[data-testid="stSidebar"] > div:first-child {
-            width: 72px !important;
-            padding-top: 0.9rem !important;
-            padding-left: 0.55rem !important;
-            padding-right: 0.55rem !important;
-            overflow-x: hidden !important;
-        }
-        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] {
-            padding: 0.42rem 0 !important;
-            justify-content: center !important;
-            min-height: 36px !important;
-        }
-        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] > div {
-            justify-content: center !important;
-        }
-        section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
-            background-color: #18181B !important;
-            border-color: #18181B !important;
-            color: #FAFAFA !important;
-        }
-        section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover {
-            background-color: #27272A !important;
-            color: #FAFAFA !important;
-        }
-        """
-    else:
-        sidebar_width_css = """
-        section[data-testid="stSidebar"] {
-            width: 262px !important;
-            min-width: 262px !important;
-            max-width: 262px !important;
-            transition: width 0.18s ease !important;
-        }
-        section[data-testid="stSidebar"] > div:first-child {
-            width: 262px !important;
-            padding-top: 0.9rem !important;
-            padding-left: 0.85rem !important;
-            padding-right: 0.85rem !important;
-        }
-        """
+def inject_design_system() -> None:
+    """Inject constant SOC enterprise CSS with smooth :has()-driven sidebar width & fade animations.
 
+    Keeping the <style> block invariant across reruns prevents React from remounting styles,
+    allowing the browser to smoothly animate sidebar width/padding between 262px and 72px.
+    """
     st.markdown(
         f"""
         <style>
@@ -234,6 +189,17 @@ def inject_design_system(sidebar_collapsed: bool) -> None:
             --primary-fg: #FAFAFA;
             --radius: 9px;
             --shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
+            --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --sb-dur: 280ms;
+        }}
+
+        @keyframes sbExpandReveal {{
+            from {{ opacity: 0; transform: translateX(-6px); }}
+            to {{ opacity: 1; transform: translateX(0); }}
+        }}
+        @keyframes sbRailReveal {{
+            from {{ opacity: 0; transform: scale(0.92); }}
+            to {{ opacity: 1; transform: scale(1); }}
         }}
 
         html, body, [class*="css"], .stApp {{
@@ -254,6 +220,9 @@ def inject_design_system(sidebar_collapsed: bool) -> None:
         }}
 
         /* Main content area */
+        section[data-testid="stMain"] {{
+            transition: margin-left var(--sb-dur) var(--sb-ease), width var(--sb-dur) var(--sb-ease) !important;
+        }}
         .block-container {{
             padding-top: 1.35rem !important;
             padding-bottom: 2.5rem !important;
@@ -262,11 +231,73 @@ def inject_design_system(sidebar_collapsed: bool) -> None:
             max-width: 1520px;
         }}
 
-        /* Sidebar shell */
+        /* Sidebar shell with persistent smooth width/padding transitions */
         section[data-testid="stSidebar"] {{
             background-color: #FFFFFF !important;
             border-right: 1px solid var(--border) !important;
             box-shadow: 1px 0 0 rgba(9, 9, 11, 0.02);
+            width: 262px !important;
+            min-width: 262px !important;
+            max-width: 262px !important;
+            overflow-x: hidden !important;
+            will-change: width, min-width, max-width;
+            transition:
+                width var(--sb-dur) var(--sb-ease),
+                min-width var(--sb-dur) var(--sb-ease),
+                max-width var(--sb-dur) var(--sb-ease) !important;
+        }}
+        section[data-testid="stSidebar"] > div:first-child {{
+            width: 100% !important;
+            padding-top: 0.9rem !important;
+            padding-left: 0.85rem !important;
+            padding-right: 0.85rem !important;
+            overflow-x: hidden !important;
+            transition:
+                padding-left var(--sb-dur) var(--sb-ease),
+                padding-right var(--sb-dur) var(--sb-ease) !important;
+        }}
+
+        /* Expanded state reveal */
+        section[data-testid="stSidebar"]:has(.sb-state-expanded) .sidebar-brand-row,
+        section[data-testid="stSidebar"]:has(.sb-state-expanded) .sidebar-nav-group,
+        section[data-testid="stSidebar"]:has(.sb-state-expanded) .sidebar-status-card,
+        section[data-testid="stSidebar"]:has(.sb-state-expanded) [data-testid="stExpander"] {{
+            animation: sbExpandReveal 220ms var(--sb-ease) both;
+        }}
+        section[data-testid="stSidebar"]:has(.sb-state-expanded) button[data-testid^="stBaseButton-"] {{
+            animation: sbExpandReveal 200ms var(--sb-ease) both;
+        }}
+
+        /* Collapsed 72px icon-rail state (driven purely by marker class -> smooth CSS transition!) */
+        section[data-testid="stSidebar"]:has(.sb-state-collapsed) {{
+            width: 72px !important;
+            min-width: 72px !important;
+            max-width: 72px !important;
+        }}
+        section[data-testid="stSidebar"]:has(.sb-state-collapsed) > div:first-child {{
+            padding-left: 0.55rem !important;
+            padding-right: 0.55rem !important;
+        }}
+        section[data-testid="stSidebar"]:has(.sb-state-collapsed) button[data-testid^="stBaseButton-"] {{
+            padding: 0.42rem 0 !important;
+            justify-content: center !important;
+            min-height: 36px !important;
+            animation: sbRailReveal 220ms var(--sb-ease) both;
+        }}
+        section[data-testid="stSidebar"]:has(.sb-state-collapsed) button[data-testid^="stBaseButton-"] > div {{
+            justify-content: center !important;
+        }}
+        section[data-testid="stSidebar"]:has(.sb-state-collapsed) button[data-testid="stBaseButton-primary"] {{
+            background-color: #18181B !important;
+            border-color: #18181B !important;
+            color: #FAFAFA !important;
+        }}
+        section[data-testid="stSidebar"]:has(.sb-state-collapsed) button[data-testid="stBaseButton-primary"]:hover {{
+            background-color: #27272A !important;
+            color: #FAFAFA !important;
+        }}
+        .sb-state-expanded, .sb-state-collapsed {{
+            display: none;
         }}
         section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
             gap: 0.3rem !important;
@@ -811,8 +842,6 @@ def inject_design_system(sidebar_collapsed: bool) -> None:
             font-size: 11.5px;
             color: var(--muted-fg);
         }}
-
-        {sidebar_width_css}
         </style>
         """,
         unsafe_allow_html=True,
@@ -1201,8 +1230,8 @@ if "open_data_expander" not in st.session_state:
 
 sidebar_collapsed: bool = bool(st.session_state["sidebar_collapsed"])
 
-# Inject CSS tailored to expanded vs 72px icon-rail state
-inject_design_system(sidebar_collapsed=sidebar_collapsed)
+# Inject constant CSS (sidebar width/padding smoothly transitions via :has() marker)
+inject_design_system()
 
 # Auto-load default 5,000 synthetic logs on initial launch (unless manually cleared)
 if not st.session_state.get("data_loaded") and not st.session_state.get("manually_cleared", False):
@@ -1219,8 +1248,9 @@ data_is_loaded = bool(st.session_state.get("data_loaded"))
 # ==================== SIDEBAR (EXPANDED <-> 72px ICON RAIL) ====================
 with st.sidebar:
     if sidebar_collapsed:
-        # Compact 72px Icon Rail (never disappears!)
+        # Hidden marker triggers smooth CSS :has(.sb-state-collapsed) width glide
         st.markdown(
+            f'<div class="sb-state-collapsed"></div>'
             f'<div class="sidebar-brand-icon sidebar-brand-icon-center">{ICONS["shield"]}</div>',
             unsafe_allow_html=True,
         )
@@ -1266,6 +1296,8 @@ with st.sidebar:
             st.rerun()
 
     else:
+        # Hidden marker triggers smooth CSS :has(.sb-state-expanded) width glide
+        st.markdown('<div class="sb-state-expanded"></div>', unsafe_allow_html=True)
         # Full 262px Professional Dashboard Sidebar
         b_col, t_col = st.columns([4.2, 1.1])
         with b_col:
