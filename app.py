@@ -248,10 +248,14 @@ def inject_design_system() -> None:
         }}
         section[data-testid="stSidebar"] > div:first-child {{
             width: 100% !important;
-            padding-top: 0.9rem !important;
-            padding-left: 14px !important;
-            padding-right: 14px !important;
+            padding-top: 0 !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
             overflow-x: hidden !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
+            padding: 14px 15px 18px 15px !important;
+            width: 100% !important;
         }}
 
         /* Expanded state reveal */
@@ -359,14 +363,14 @@ def inject_design_system() -> None:
             background: #E4E4E7;
         }}
 
-        /* Sidebar nav buttons — exact 36px height & aligned icon x-axis in both modes */
+        /* Sidebar nav buttons — exact 36px height & 33px icon-center X-axis in both modes */
         section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] {{
             display: flex !important;
             justify-content: flex-start !important;
             align-items: center !important;
             text-align: left !important;
             border-radius: 7px !important;
-            padding: 0 10px 0 8px !important;
+            padding: 0 10px 0 9px !important;
             font-size: 13px !important;
             height: 36px !important;
             min-height: 36px !important;
