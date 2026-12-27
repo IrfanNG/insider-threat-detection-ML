@@ -1,19 +1,23 @@
 """An Intelligent System for Insider Threat Detection Using Machine Learning.
 
-Streamlit web application styled with a restrained Zinc/Neutral shadcn-admin
-design system, combining:
+Professional SOC-grade Streamlit console built on a Zinc/Neutral shadcn-admin
+design system featuring:
+- True collapsible icon-rail sidebar (260px expanded <-> 68px icon rail, never hides)
+- Paginated shadcn-style data tables with status pills & inline risk meters
 - Layer 1: Rule-based insider threat detection
 - Layer 2: Machine learning anomaly detection (SMOTE + Isolation Forest, One-Class SVM, K-Means)
 - Intelligent Risk Scoring (0–100: Low, Medium, High, Critical)
 - 3 Data Inputs: Synthetic Log Generator, CSV Upload, Wazuh JSON Parser
-- 8 Interactive Dashboard Tabs + 6 Top-Level KPIs
+- 8 Dedicated Views + 6 Top-Level KPIs
 """
 
 from __future__ import annotations
 
 import html
+import inspect
+import math
 import os
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
 import plotly.express as px
@@ -41,7 +45,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SAMPLE_CSV_PATH = os.path.join(BASE_DIR, "data", "sample_logs.csv")
 WAZUH_SAMPLE_PATH = os.path.join(BASE_DIR, "wazuh_sample.json")
 
-# Restrained Zinc/Neutral + Semantic Status Palette (shadcn-admin inspired)
+# Restrained Zinc/Neutral + Semantic Status Palette
 ZINC_950 = "#09090B"
 ZINC_900 = "#18181B"
 ZINC_700 = "#3F3F46"
@@ -49,7 +53,7 @@ ZINC_500 = "#71717A"
 ZINC_300 = "#D4D4D8"
 ZINC_200 = "#E4E4E7"
 ZINC_100 = "#F4F4F5"
-ZINC_50 = "#FAFAFA"
+CANVAS_BG = "#F8F9FA"
 
 RISK_COLORS = {
     "Low": "#10B981",       # Emerald-500
@@ -62,11 +66,11 @@ CHART_PALETTE = [
     "#18181B",  # Zinc-900
     "#10B981",  # Emerald-500
     "#D97706",  # Amber-600
-    "#6366F1",  # Indigo-500 (restrained accent)
+    "#3B82F6",  # Blue-500
     "#71717A",  # Zinc-500
 ]
 
-# Crisp 16px Lucide-style inline SVGs (zero emoji glyph dependency)
+# Crisp 15px inline SVGs for KPI & brand chrome
 ICONS = {
     "users": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     "logs": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
@@ -76,6 +80,47 @@ ICONS = {
     "award": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
     "shield": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
 }
+
+# Navigation definitions: (page_id, label, material_icon, short_code)
+NAV_GROUPS: List[Tuple[str, List[Tuple[str, str, str, str]]]] = [
+    (
+        "Overview & Logs",
+        [
+            ("raw_logs", "Raw Logs", ":material/table_rows:", "RL"),
+            ("user_summary", "User Activity", ":material/group:", "UA"),
+            ("eda", "EDA", ":material/query_stats:", "ED"),
+        ],
+    ),
+    (
+        "Detection Layers",
+        [
+            ("rule_flags", "Rule-Based Flags", ":material/flag:", "RF"),
+            ("ml_anomalies", "ML Anomalies", ":material/psychology:", "ML"),
+        ],
+    ),
+    (
+        "Analytics & Risk",
+        [
+            ("charts", "Charts", ":material/bar_chart:", "CH"),
+            ("model_comparison", "Model Comparison", ":material/compare_arrows:", "MC"),
+            ("risk_ranking", "Risk Ranking", ":material/shield:", "RR"),
+        ],
+    ),
+]
+
+PAGE_META: Dict[str, Tuple[str, str]] = {
+    "raw_logs": ("Raw Logs", "Overview & Logs"),
+    "user_summary": ("User Activity Summary", "Overview & Logs"),
+    "eda": ("Exploratory Data Analysis", "Overview & Logs"),
+    "rule_flags": ("Rule-Based Flags", "Detection Layers"),
+    "ml_anomalies": ("ML Anomalies", "Detection Layers"),
+    "charts": ("Charts", "Analytics & Risk"),
+    "model_comparison": ("Model Comparison", "Analytics & Risk"),
+    "risk_ranking": ("Intelligent Risk Ranking", "Analytics & Risk"),
+}
+
+_BTN_PARAMS = set(inspect.signature(st.button).parameters.keys())
+HAS_BUTTON_ICON = "icon" in _BTN_PARAMS
 
 
 def _supports_width_stretch() -> bool:
@@ -95,231 +140,419 @@ st.set_page_config(
 )
 
 
-def inject_design_system() -> None:
-    """Apply clean shadcn-admin Zinc/Neutral visual tokens and typography."""
-    st.markdown(
+def _icon_button(
+    label: str,
+    *,
+    key: str,
+    icon: Optional[str] = None,
+    fallback_label: str = "",
+    help_text: Optional[str] = None,
+    btn_type: str = "secondary",
+    disabled: bool = False,
+    stretch: bool = True,
+) -> bool:
+    """Version-safe Streamlit button supporting native Material icons."""
+    kwargs: Dict[str, Any] = {
+        "key": key,
+        "type": btn_type,
+        "disabled": disabled,
+    }
+    if help_text:
+        kwargs["help"] = help_text
+    if stretch:
+        kwargs.update(STRETCH_KW)
+    if HAS_BUTTON_ICON and icon:
+        kwargs["icon"] = icon
+        return st.button(label, **kwargs)
+    return st.button(label or fallback_label, **kwargs)
+
+
+def inject_design_system(sidebar_collapsed: bool) -> None:
+    """Inject SOC enterprise CSS including true 68px icon-rail collapsed sidebar."""
+    if sidebar_collapsed:
+        sidebar_width_css = """
+        section[data-testid="stSidebar"] {
+            width: 72px !important;
+            min-width: 72px !important;
+            max-width: 72px !important;
+            transition: width 0.18s ease !important;
+        }
+        section[data-testid="stSidebar"] > div:first-child {
+            width: 72px !important;
+            padding-top: 0.9rem !important;
+            padding-left: 0.55rem !important;
+            padding-right: 0.55rem !important;
+            overflow-x: hidden !important;
+        }
+        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] {
+            padding: 0.42rem 0 !important;
+            justify-content: center !important;
+            min-height: 36px !important;
+        }
+        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] > div {
+            justify-content: center !important;
+        }
+        section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
+            background-color: #18181B !important;
+            border-color: #18181B !important;
+            color: #FAFAFA !important;
+        }
+        section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover {
+            background-color: #27272A !important;
+            color: #FAFAFA !important;
+        }
         """
+    else:
+        sidebar_width_css = """
+        section[data-testid="stSidebar"] {
+            width: 262px !important;
+            min-width: 262px !important;
+            max-width: 262px !important;
+            transition: width 0.18s ease !important;
+        }
+        section[data-testid="stSidebar"] > div:first-child {
+            width: 262px !important;
+            padding-top: 0.9rem !important;
+            padding-left: 0.85rem !important;
+            padding-right: 0.85rem !important;
+        }
+        """
+
+    st.markdown(
+        f"""
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-        :root {
-            --bg: #FFFFFF;
-            --fg: #09090B;
-            --muted: #F4F4F5;
-            --muted-fg: #71717A;
-            --border: #E4E4E7;
-            --primary: #18181B;
+        :root {{
+            --canvas: {CANVAS_BG};
+            --surface: #FFFFFF;
+            --fg: {ZINC_950};
+            --muted: {ZINC_100};
+            --muted-fg: {ZINC_500};
+            --border: {ZINC_200};
+            --primary: {ZINC_900};
             --primary-fg: #FAFAFA;
-            --sidebar-bg: #FAFAFA;
-            --radius: 8px;
-        }
+            --radius: 9px;
+            --shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
+        }}
 
-        html, body, [class*="css"], .stApp {
+        html, body, [class*="css"], .stApp {{
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
             color: var(--fg);
-            background-color: var(--bg);
+            background-color: var(--canvas) !important;
             -webkit-font-smoothing: antialiased;
-        }
+        }}
 
-        /* Clean up default Streamlit chrome */
-        #MainMenu, footer, [data-testid="stStatusWidget"], .stDeployButton, [data-testid="stAppDeployButton"] {
+        /* Hide noisy default Streamlit header chrome & default hide-completely sidebar toggle */
+        #MainMenu, footer, [data-testid="stStatusWidget"], .stDeployButton, [data-testid="stAppDeployButton"],
+        [data-testid="stSidebarCollapseButton"], [data-testid="collapsedControl"],
+        section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {{
             display: none !important;
-        }
-        header[data-testid="stHeader"] {
-            background: transparent !important;
-            height: 2.25rem !important;
-        }
+        }}
+        header[data-testid="stHeader"] {{
+            display: none !important;
+        }}
 
-        /* Tight, intentional page container */
-        .block-container {
-            padding-top: 1.25rem !important;
+        /* Main content area */
+        .block-container {{
+            padding-top: 1.35rem !important;
             padding-bottom: 2.5rem !important;
             padding-left: 2rem !important;
             padding-right: 2rem !important;
-            max-width: 1480px;
-        }
+            max-width: 1520px;
+        }}
 
-        /* Sidebar refinement */
-        section[data-testid="stSidebar"] {
-            background-color: var(--sidebar-bg) !important;
+        /* Sidebar shell */
+        section[data-testid="stSidebar"] {{
+            background-color: #FFFFFF !important;
             border-right: 1px solid var(--border) !important;
-        }
-        section[data-testid="stSidebar"] .block-container {
-            padding-top: 1.25rem !important;
-            padding-left: 1rem !important;
-            padding-right: 1rem !important;
-        }
-        .sidebar-brand {
+            box-shadow: 1px 0 0 rgba(9, 9, 11, 0.02);
+        }}
+        section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
+            gap: 0.3rem !important;
+        }}
+        section[data-testid="stSidebar"] .stMarkdown,
+        section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {{
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+        }}
+
+        .sidebar-brand-row {{
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding-bottom: 12px;
-            margin-bottom: 2px;
-            border-bottom: 1px solid var(--border);
-        }
-        .sidebar-brand-icon {
+            gap: 9px;
+            padding: 2px 0;
+        }}
+        .sidebar-brand-icon {{
             width: 32px;
             height: 32px;
-            border-radius: 7px;
+            border-radius: 8px;
             background: var(--primary);
             color: var(--primary-fg);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-        }
-        .sidebar-brand-title {
+        }}
+        .sidebar-brand-icon-center {{
+            margin: 0 auto 6px auto;
+        }}
+        .sidebar-brand-title {{
             font-size: 13.5px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--fg);
             line-height: 1.2;
-            letter-spacing: -0.015em;
-        }
-        .sidebar-brand-sub {
+            letter-spacing: -0.02em;
+        }}
+        .sidebar-brand-sub {{
             font-size: 11px;
             color: var(--muted-fg);
-            line-height: 1.3;
-        }
-        .sidebar-section-label {
-            font-size: 11px;
+            line-height: 1.25;
+        }}
+        .sidebar-divider {{
+            border-top: 1px solid var(--border);
+            margin: 8px 0 6px 0;
+        }}
+        .sidebar-nav-group {{
+            font-size: 10px;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--muted-fg);
-            margin: 6px 0 8px 0;
-        }
-        .sidebar-status-card {
-            background: #FFFFFF;
+            letter-spacing: 0.07em;
+            color: #A1A1AA;
+            margin: 0 !important;
+            padding: 9px 0 3px 10px;
+            line-height: 1.3;
+            display: block;
+        }}
+
+        /* Sidebar nav buttons */
+        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] {{
+            display: flex !important;
+            justify-content: flex-start !important;
+            align-items: center !important;
+            text-align: left !important;
+            border-radius: 7px !important;
+            padding: 0.36rem 0.65rem !important;
+            font-size: 13px !important;
+            min-height: 35px !important;
+            box-shadow: none !important;
+            transition: background-color 0.12s ease, color 0.12s ease !important;
+        }}
+        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] > div {{
+            width: 100% !important;
+            display: flex !important;
+            justify-content: flex-start !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }}
+        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] p {{
+            text-align: left !important;
+            margin: 0 !important;
+            font-size: 13px !important;
+        }}
+        section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] {{
+            background-color: transparent !important;
+            border: 1px solid transparent !important;
+            color: #52525B !important;
+            font-weight: 500 !important;
+        }}
+        section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"]:hover {{
+            background-color: #F4F4F5 !important;
+            color: #09090B !important;
+        }}
+        section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {{
+            background-color: #F4F4F5 !important;
+            border: 1px solid #E4E4E7 !important;
+            color: #09090B !important;
+            font-weight: 600 !important;
+        }}
+        section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover {{
+            background-color: #E4E4E7 !important;
+            color: #09090B !important;
+        }}
+
+        /* Data Source Expander inside sidebar */
+        section[data-testid="stSidebar"] [data-testid="stExpander"] {{
+            background: #FAFAFA !important;
+            border: 1px solid var(--border) !important;
+            border-radius: var(--radius) !important;
+            margin-top: 10px !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid^="stBaseButton-"] > div {{
+            justify-content: center !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid^="stBaseButton-"] p {{
+            text-align: center !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-primary"] {{
+            justify-content: center !important;
+            background-color: #18181B !important;
+            border: 1px solid #18181B !important;
+            color: #FAFAFA !important;
+            font-weight: 500 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-primary"]:hover {{
+            background-color: #27272A !important;
+            color: #FAFAFA !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-secondary"] {{
+            justify-content: center !important;
+            background-color: #FFFFFF !important;
+            border: 1px solid #E4E4E7 !important;
+            color: #18181B !important;
+        }}
+
+        .sidebar-status-card {{
+            background: #FAFAFA;
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 11px 12px;
+            padding: 10px 12px;
             margin-top: 10px;
-        }
-        .sidebar-status-row {
+        }}
+        .sidebar-status-row {{
             display: flex;
             align-items: baseline;
             justify-content: space-between;
-            gap: 10px;
-            font-size: 11.5px;
-            padding: 5px 0;
-            border-bottom: 1px solid #F4F4F5;
-        }
-        .sidebar-status-row:last-child {
+            gap: 8px;
+            font-size: 11px;
+            padding: 4px 0;
+            border-bottom: 1px solid #ECECEF;
+        }}
+        .sidebar-status-row:last-child {{
             border-bottom: none;
             padding-bottom: 0;
-        }
-        .sidebar-status-k {
-            color: var(--muted-fg);
-            flex-shrink: 0;
-        }
-        .sidebar-status-v {
+        }}
+        .sidebar-status-k {{ color: var(--muted-fg); flex-shrink: 0; }}
+        .sidebar-status-v {{
             color: var(--fg);
             font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 500;
             text-align: right;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-        }
+        }}
 
-        /* Page header */
-        .page-header {
+        /* Top console header bar */
+        .console-header {{
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-xs);
+            padding: 14px 18px;
+            margin-bottom: 16px;
             display: flex;
             flex-wrap: wrap;
-            align-items: flex-end;
+            align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding-bottom: 16px;
-            margin-bottom: 18px;
-            border-bottom: 1px solid var(--border);
-        }
-        .page-title {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--fg);
-            letter-spacing: -0.03em;
-            line-height: 1.2;
-            margin: 0;
-        }
-        .page-subtitle {
-            font-size: 13px;
+        }}
+        .breadcrumb {{
+            font-size: 11px;
+            font-weight: 500;
             color: var(--muted-fg);
-            margin: 4px 0 0 0;
-            line-height: 1.4;
-        }
-        .header-chips {
+            margin-bottom: 3px;
             display: flex;
             align-items: center;
             gap: 6px;
+        }}
+        .breadcrumb-cur {{
+            color: var(--fg);
+            font-weight: 600;
+        }}
+        .console-title {{
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--fg);
+            letter-spacing: -0.025em;
+            margin: 0;
+            line-height: 1.25;
+        }}
+        .console-sub {{
+            font-size: 12.5px;
+            color: var(--muted-fg);
+            margin: 2px 0 0 0;
+        }}
+        .header-chips {{
+            display: flex;
+            align-items: center;
+            gap: 7px;
             flex-wrap: wrap;
-        }
-        .mono-chip {
+        }}
+        .mono-chip {{
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 4px 9px;
+            gap: 6px;
+            padding: 4px 10px;
             border-radius: 6px;
             border: 1px solid var(--border);
-            background: var(--sidebar-bg);
+            background: #FAFAFA;
             color: #3F3F46;
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             font-weight: 500;
             line-height: 1.2;
-        }
-        .mono-chip-dark {
+        }}
+        .mono-chip-dark {{
             background: var(--primary);
             border-color: var(--primary);
             color: var(--primary-fg);
-        }
-        .dot-live {
+        }}
+        .dot-live {{
             width: 6px;
             height: 6px;
             border-radius: 50%;
             background: #10B981;
             display: inline-block;
-        }
+        }}
 
-        /* 6-card KPI grid (shadcn-admin style) */
-        .kpi-grid {
+        /* 6-Card KPI Grid */
+        .kpi-grid {{
             display: grid;
             grid-template-columns: repeat(6, minmax(0, 1fr));
             gap: 12px;
-            margin-bottom: 18px;
-        }
-        @media (max-width: 1180px) {
-            .kpi-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-            }
-        }
-        .kpi-card {
+            margin-bottom: 16px;
+        }}
+        @media (max-width: 1180px) {{
+            .kpi-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
+        }}
+        .kpi-card {{
             background: #FFFFFF;
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 14px 16px;
-            transition: border-color 0.15s ease;
-        }
-        .kpi-card:hover {
-            border-color: #D4D4D8;
-        }
-        .kpi-top {
+            box-shadow: var(--shadow-xs);
+            padding: 13px 15px;
+            position: relative;
+            overflow: hidden;
+        }}
+        .kpi-accent-warn {{ border-top: 2px solid #D97706; }}
+        .kpi-accent-danger {{ border-top: 2px solid #DC2626; }}
+        .kpi-accent-dark {{ border-top: 2px solid #18181B; }}
+        .kpi-top {{
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 8px;
-        }
-        .kpi-label {
-            font-size: 12px;
+            margin-bottom: 7px;
+        }}
+        .kpi-label {{
+            font-size: 11.5px;
             font-weight: 500;
             color: var(--muted-fg);
-        }
-        .kpi-icon {
-            color: #A1A1AA;
+        }}
+        .kpi-icon-box {{
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background: #F4F4F5;
+            color: #52525B;
             display: flex;
             align-items: center;
-        }
-        .kpi-value {
+            justify-content: center;
+        }}
+        .kpi-value {{
             font-size: 22px;
             font-weight: 700;
             color: var(--fg);
@@ -329,349 +562,272 @@ def inject_design_system() -> None:
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-        }
-        .kpi-value-algo {
-            font-size: 18px;
-            letter-spacing: -0.02em;
-        }
-        .kpi-value-danger {
-            color: #DC2626;
-        }
-        .kpi-value-warn {
-            color: #D97706;
-        }
-        .kpi-sub {
-            margin-top: 6px;
+        }}
+        .kpi-value-algo {{ font-size: 17px; letter-spacing: -0.02em; }}
+        .kpi-value-danger {{ color: #DC2626; }}
+        .kpi-value-warn {{ color: #D97706; }}
+        .kpi-sub {{
+            margin-top: 5px;
             font-size: 11px;
             color: var(--muted-fg);
             font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+        }}
 
-        /* Section cards & panels */
-        .panel-header {
+        /* Surface cards & headers */
+        .panel-header {{
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             margin: 4px 0 12px 0;
-        }
-        .panel-title {
+        }}
+        .panel-title {{
             font-size: 15px;
             font-weight: 600;
             color: var(--fg);
             letter-spacing: -0.015em;
             margin: 0;
-        }
-        .panel-desc {
+        }}
+        .panel-desc {{
             font-size: 12.5px;
             color: var(--muted-fg);
             margin: 2px 0 0 0;
-        }
+        }}
 
-        .kv-card {
+        .mini-grid-4 {{
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }}
+        .mini-card {{
             background: #FFFFFF;
             border: 1px solid var(--border);
             border-radius: var(--radius);
+            box-shadow: var(--shadow-xs);
+            padding: 12px 14px;
+        }}
+        .mini-label {{ font-size: 11.5px; font-weight: 500; color: var(--muted-fg); margin-bottom: 4px; }}
+        .mini-val {{ font-size: 20px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }}
+        .mini-sub {{ font-size: 11px; color: var(--muted-fg); font-family: 'JetBrains Mono', monospace; margin-top: 3px; }}
+
+        .kv-card {{
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-xs);
             overflow: hidden;
             margin-bottom: 14px;
-        }
-        .kv-row {
+        }}
+        .kv-row {{
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 10px 14px;
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid #F4F4F5;
             font-size: 12.5px;
-        }
-        .kv-row:last-child {
-            border-bottom: none;
-        }
-        .kv-key {
-            color: var(--muted-fg);
-            font-weight: 500;
-        }
-        .kv-val {
+        }}
+        .kv-row:last-child {{ border-bottom: none; }}
+        .kv-key {{ color: #3F3F46; font-weight: 500; }}
+        .kv-val {{
             color: var(--fg);
             font-family: 'JetBrains Mono', monospace;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
             font-size: 12px;
-        }
+        }}
 
-        /* Mini 4-column stat strip */
-        .mini-grid-4 {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        .mini-card {
-            background: #FFFFFF;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 12px 14px;
-        }
-        .mini-label {
-            font-size: 11.5px;
-            font-weight: 500;
-            color: var(--muted-fg);
-            margin-bottom: 4px;
-        }
-        .mini-val {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--fg);
-            font-variant-numeric: tabular-nums;
-            letter-spacing: -0.02em;
-        }
-        .mini-sub {
-            font-size: 11px;
-            color: var(--muted-fg);
-            font-family: 'JetBrains Mono', monospace;
-            margin-top: 3px;
-        }
-
-        /* Status badges */
-        .badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 5px;
-            font-size: 11px;
-            font-weight: 600;
-            font-family: 'JetBrains Mono', monospace;
-            border: 1px solid transparent;
-        }
-        .badge-low { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
-        .badge-medium { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
-        .badge-high { background: #FFF7ED; color: #C2410C; border-color: #FED7AA; }
-        .badge-critical { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
-        .badge-neutral { background: #F4F4F5; color: #3F3F46; border-color: #E4E4E7; }
-
-        /* Banner callout (restrained neutral border instead of loud blue/green boxes) */
-        .notice-bar {
+        .notice-bar {{
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             padding: 10px 14px;
-            background: #FAFAFA;
+            background: #FFFFFF;
             border: 1px solid var(--border);
             border-radius: var(--radius);
+            box-shadow: var(--shadow-xs);
             font-size: 12.5px;
             color: #3F3F46;
-            margin-bottom: 16px;
-        }
-        .notice-bar strong {
-            color: var(--fg);
-        }
+            margin-bottom: 14px;
+        }}
+        .notice-bar strong {{ color: var(--fg); }}
 
-        /* Tabs styled cleanly like shadcn underline tabs */
-        .stTabs [data-baseweb="tab-list"] {
-            gap: 4px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 0;
-            margin-bottom: 18px;
-        }
-        .stTabs [data-baseweb="tab"] {
-            height: 38px;
-            padding: 0 13px;
-            font-size: 12.5px;
-            font-weight: 500;
-            color: var(--muted-fg);
-            background: transparent;
-            border-radius: 6px 6px 0 0;
-        }
-        .stTabs [data-baseweb="tab"]:hover {
-            color: var(--fg);
-            background: #F4F4F5;
-        }
-        .stTabs [aria-selected="true"] {
-            color: var(--fg) !important;
-            font-weight: 600 !important;
-        }
-        .stTabs [data-baseweb="tab-highlight"] {
-            background-color: var(--primary) !important;
-            height: 2px !important;
-        }
-
-        /* Buttons: Zinc-900 primary, subtle outline secondary */
-        .stButton > button[kind="primary"],
-        .stButton > button[data-testid="stBaseButton-primary"] {
-            background-color: #18181B !important;
-            color: #FAFAFA !important;
-            border: 1px solid #18181B !important;
-            border-radius: 6px !important;
-            font-size: 12.5px !important;
-            font-weight: 500 !important;
-            padding: 0.42rem 0.9rem !important;
-        }
-        .stButton > button[kind="primary"]:hover,
-        .stButton > button[data-testid="stBaseButton-primary"]:hover {
-            background-color: #27272A !important;
-            border-color: #27272A !important;
-        }
-        .stButton > button[kind="secondary"],
-        .stButton > button[data-testid="stBaseButton-secondary"],
-        .stDownloadButton > button {
-            background-color: #FFFFFF !important;
-            color: #18181B !important;
-            border: 1px solid #E4E4E7 !important;
-            border-radius: 6px !important;
-            font-size: 12.5px !important;
-            font-weight: 500 !important;
-        }
-        .stButton > button[kind="secondary"]:hover,
-        .stButton > button[data-testid="stBaseButton-secondary"]:hover,
-        .stDownloadButton > button:hover {
-            background-color: #F4F4F5 !important;
-            border-color: #D4D4D8 !important;
-        }
-
-        /* Sidebar navigation buttons (shadcn-admin style, flush-left & compact) */
-        section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
-            gap: 0.35rem !important;
-        }
-        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] {
-            display: flex !important;
-            justify-content: flex-start !important;
-            align-items: center !important;
-            text-align: left !important;
-            border-radius: 6px !important;
-            padding: 0.35rem 0.7rem !important;
-            font-size: 13px !important;
-            min-height: 34px !important;
-            box-shadow: none !important;
-        }
-        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] > div {
-            width: 100% !important;
-            display: flex !important;
-            justify-content: flex-start !important;
-            align-items: center !important;
-        }
-        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] span,
-        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] p {
-            text-align: left !important;
-            margin: 0 !important;
-        }
-        section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] {
-            background-color: transparent !important;
-            border: 1px solid transparent !important;
-            color: #52525B !important;
-            font-weight: 500 !important;
-        }
-        section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"]:hover {
-            background-color: #F4F4F5 !important;
-            color: #09090B !important;
-        }
-        section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
-            background-color: #EFEFF2 !important;
-            border: 1px solid #E4E4E7 !important;
-            color: #09090B !important;
-            font-weight: 600 !important;
-        }
-        section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover {
-            background-color: #E4E4E7 !important;
-            color: #09090B !important;
-        }
-
-        /* Restore centered solid action buttons inside Sidebar Data Source expander */
-        section[data-testid="stSidebar"] [data-testid="stExpander"] {
-            background: #FFFFFF !important;
-            border: 1px solid var(--border) !important;
-            border-radius: var(--radius) !important;
-            margin-top: 10px !important;
-        }
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid^="stBaseButton-"] > div {
-            justify-content: center !important;
-        }
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid^="stBaseButton-"] span,
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid^="stBaseButton-"] p {
-            text-align: center !important;
-        }
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-primary"] {
-            justify-content: center !important;
-            text-align: center !important;
-            background-color: #18181B !important;
-            border: 1px solid #18181B !important;
-            color: #FAFAFA !important;
-            font-weight: 500 !important;
-            font-size: 12.5px !important;
-        }
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-primary"]:hover {
-            background-color: #27272A !important;
-            border-color: #27272A !important;
-            color: #FAFAFA !important;
-        }
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-secondary"] {
-            justify-content: center !important;
-            text-align: center !important;
-            background-color: #FFFFFF !important;
-            border: 1px solid #E4E4E7 !important;
-            color: #18181B !important;
-            font-weight: 500 !important;
-            font-size: 12.5px !important;
-        }
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-secondary"]:hover {
-            background-color: #F4F4F5 !important;
-            border-color: #D4D4D8 !important;
-        }
-        .sidebar-nav-group {
-            font-size: 10.5px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #A1A1AA;
-            margin: 0 !important;
-            padding: 8px 0 2px 10px;
-            line-height: 1.3;
-            display: block;
-        }
-        section[data-testid="stSidebar"] .stMarkdown,
-        section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
-            margin: 0 !important;
-            padding: 0 !important;
-            min-height: 0 !important;
-            height: auto !important;
-        }
-
-        /* Clean dataframe frame */
-        div[data-testid="stDataFrame"] {
+        /* Bespoke shadcn DataTable */
+        .dt-wrap {{
+            background: #FFFFFF;
             border: 1px solid var(--border);
             border-radius: var(--radius);
+            box-shadow: var(--shadow-xs);
+            overflow-x: auto;
+            margin-bottom: 10px;
+        }}
+        table.dt {{
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            text-align: left;
+        }}
+        table.dt thead th {{
+            background: #FAFAFA;
+            color: #71717A;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }}
+        table.dt tbody td {{
+            padding: 9px 12px;
+            border-bottom: 1px solid #F4F4F5;
+            color: #18181B;
+            vertical-align: middle;
+            white-space: nowrap;
+        }}
+        table.dt tbody td.dt-wrap-cell {{
+            white-space: normal;
+            max-width: 280px;
+            font-size: 11.5px;
+            color: #52525B;
+        }}
+        table.dt tbody tr:last-child td {{ border-bottom: none; }}
+        table.dt tbody tr:hover td {{ background: #FAFAFA; }}
+        .dt-mono {{
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-variant-numeric: tabular-nums;
+        }}
+        .dt-num {{
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }}
+        .dt-muted {{ color: #71717A; }}
+        .dt-bold {{ font-weight: 600; color: #09090B; }}
+
+        /* Status pill badges */
+        .pill {{
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            border: 1px solid transparent;
+            line-height: 1.3;
+        }}
+        .pill-low {{ background: #ECFDF5; color: #047857; border-color: #A7F3D0; }}
+        .pill-medium {{ background: #FFFBEB; color: #B45309; border-color: #FDE68A; }}
+        .pill-high {{ background: #FFF7ED; color: #C2410C; border-color: #FED7AA; }}
+        .pill-critical {{ background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }}
+        .pill-dark {{ background: #18181B; color: #FAFAFA; border-color: #18181B; }}
+        .pill-neutral {{ background: #F4F4F5; color: #52525B; border-color: #E4E4E7; }}
+
+        /* Inline Risk Score Bar */
+        .risk-meter {{
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }}
+        .risk-bar-bg {{
+            width: 54px;
+            height: 6px;
+            background: #F4F4F5;
+            border-radius: 999px;
             overflow: hidden;
-        }
+            display: inline-block;
+        }}
+        .risk-bar-fill {{
+            height: 100%;
+            border-radius: 999px;
+            display: block;
+        }}
+
+        /* Pagination info bar */
+        .pg-meta {{
+            font-size: 12px;
+            color: var(--muted-fg);
+            font-family: 'JetBrains Mono', monospace;
+            padding-top: 8px;
+        }}
+        .pg-page-indicator {{
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--fg);
+            font-family: 'JetBrains Mono', monospace;
+            text-align: center;
+            padding-top: 8px;
+        }}
+
+        /* Main-area action & pagination buttons */
+        section[data-testid="stMain"] button[data-testid="stBaseButton-secondary"],
+        section[data-testid="stMain"] .stDownloadButton > button {{
+            background-color: #FFFFFF !important;
+            color: #18181B !important;
+            border: 1px solid #E4E4E7 !important;
+            border-radius: 6px !important;
+            font-size: 12px !important;
+            font-weight: 500 !important;
+            box-shadow: var(--shadow-xs) !important;
+        }}
+        section[data-testid="stMain"] button[data-testid="stBaseButton-secondary"]:hover,
+        section[data-testid="stMain"] .stDownloadButton > button:hover {{
+            background-color: #F4F4F5 !important;
+            border-color: #D4D4D8 !important;
+        }}
+        section[data-testid="stMain"] button[data-testid="stBaseButton-primary"] {{
+            background-color: #18181B !important;
+            color: #FAFAFA !important;
+            border: 1px solid #18181B !important;
+            border-radius: 6px !important;
+            font-size: 12px !important;
+            font-weight: 500 !important;
+        }}
+
+        /* Card frame around Plotly charts */
+        div[data-testid="stPlotlyChart"] {{
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-xs);
+            padding: 8px 10px 4px 10px;
+            margin-bottom: 12px;
+        }}
 
         /* Subtle footer */
-        .app-footer {
-            margin-top: 28px;
-            padding-top: 14px;
+        .app-footer {{
+            margin-top: 26px;
+            padding-top: 12px;
             border-top: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             font-size: 11.5px;
             color: var(--muted-fg);
-        }
+        }}
+
+        {sidebar_width_css}
         </style>
         """,
         unsafe_allow_html=True,
     )
 
 
-def style_plotly(fig: go.Figure, height: int = 380, show_legend: bool = True) -> go.Figure:
-    """Apply consistent Zinc/Neutral shadcn-admin chart styling to Plotly figures."""
+def style_plotly(fig: go.Figure, height: int = 360, show_legend: bool = True) -> go.Figure:
+    """Apply consistent Zinc/Neutral shadcn-admin styling to Plotly charts."""
     fig.update_layout(
         template="plotly_white",
         font={"family": "Inter, -apple-system, sans-serif", "size": 12, "color": ZINC_700},
-        title={"font": {"size": 14, "color": ZINC_950}, "x": 0.0, "xanchor": "left", "y": 0.97},
-        paper_bgcolor="rgba(0,0,0,0)",
+        title={"font": {"size": 13.5, "color": ZINC_950}, "x": 0.0, "xanchor": "left", "y": 0.97},
+        paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
         height=height,
-        margin={"l": 16, "r": 16, "t": 62 if show_legend else 46, "b": 28},
+        margin={"l": 12, "r": 12, "t": 58 if show_legend else 42, "b": 22},
         showlegend=show_legend,
         legend={
             "orientation": "h",
@@ -706,33 +862,257 @@ def style_plotly(fig: go.Figure, height: int = 380, show_legend: bool = True) ->
     return fig
 
 
+def _fmt_cell(col: str, val: Any) -> Tuple[str, str]:
+    """Format a DataTable cell value with semantic badges, meters, and clean alignment.
+
+    Returns (html_content, td_css_class).
+    """
+    if pd.isna(val):
+        return '<span class="dt-muted">—</span>', ""
+
+    if col == "risk_level":
+        s = str(val)
+        cls_map = {
+            "Low": "pill-low",
+            "Medium": "pill-medium",
+            "High": "pill-high",
+            "Critical": "pill-critical",
+        }
+        return f'<span class="pill {cls_map.get(s, "pill-neutral")}">{html.escape(s)}</span>', ""
+
+    if col in ("risk_score", "max_risk_score", "avg_risk_score", "user_risk_index"):
+        num = float(val)
+        color = (
+            RISK_COLORS["Low"]
+            if num <= 30
+            else RISK_COLORS["Medium"]
+            if num <= 60
+            else RISK_COLORS["High"]
+            if num <= 80
+            else RISK_COLORS["Critical"]
+        )
+        pct = max(0.0, min(100.0, num))
+        return (
+            f'<span class="risk-meter">'
+            f'<span class="risk-bar-bg"><span class="risk-bar-fill" style="width:{pct:.0f}%;background:{color};"></span></span>'
+            f'<span class="dt-mono dt-bold">{num:.1f}</span>'
+            f"</span>"
+        ), ""
+
+    if col == "login_status":
+        s = str(val).lower()
+        pill = "pill-critical" if s == "failed" else "pill-low"
+        return f'<span class="pill {pill}">{html.escape(s)}</span>', ""
+
+    if col in ("rule_flag", "ml_anomaly"):
+        flagged = int(val) == 1
+        if flagged:
+            lbl = "Rule Hit" if col == "rule_flag" else "Anomaly"
+            pill = "pill-high" if col == "rule_flag" else "pill-critical"
+            return f'<span class="pill {pill}">{lbl}</span>', ""
+        return '<span class="pill pill-neutral">Normal</span>', ""
+
+    if col == "Selected":
+        s = str(val)
+        if s == "Best":
+            return '<span class="pill pill-dark">Best</span>', ""
+        return '<span class="dt-muted">—</span>', ""
+
+    if col == "timestamp":
+        if isinstance(val, pd.Timestamp):
+            return html.escape(val.strftime("%Y-%m-%d %H:%M")), "dt-mono dt-muted"
+        return html.escape(str(val)[:16]), "dt-mono dt-muted"
+
+    if col == "user_id":
+        return html.escape(str(val)), "dt-mono dt-bold"
+
+    if col in ("source_ip", "log_source", "event_type"):
+        return html.escape(str(val)), "dt-mono"
+
+    if col in ("rule_reasons", "destination"):
+        return html.escape(str(val)), "dt-wrap-cell"
+
+    if col in ("data_transfer_mb", "total_data_transfer_mb"):
+        return f"{float(val):,.1f} MB", "dt-num"
+
+    if col in ("session_duration_minutes", "avg_session_duration"):
+        return f"{float(val):,.1f}m", "dt-num"
+
+    if col in ("ml_anomaly_score", "Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC", "Selection Score"):
+        return f"{float(val):.4f}", "dt-num"
+
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        if isinstance(val, int) or float(val).is_integer():
+            return f"{int(val):,}", "dt-num"
+        return f"{float(val):,.2f}", "dt-num"
+
+    return html.escape(str(val)), ""
+
+
+COLUMN_LABELS: Dict[str, str] = {
+    "timestamp": "Timestamp",
+    "user_id": "User",
+    "event_type": "Event",
+    "login_status": "Status",
+    "file_access_count": "Files",
+    "failed_login_count": "Failed",
+    "session_duration_minutes": "Session",
+    "data_transfer_mb": "Transfer",
+    "source_ip": "Source IP",
+    "destination": "Destination",
+    "log_source": "Source",
+    "risk_score": "Risk Score",
+    "risk_level": "Risk",
+    "rule_flag": "Layer 1",
+    "ml_anomaly": "Layer 2",
+    "ml_anomaly_score": "ML Score",
+    "rule_reasons": "Triggered Rules",
+    "total_events": "Events",
+    "total_login_count": "Logins",
+    "avg_session_duration": "Avg Session",
+    "total_file_access": "Total Files",
+    "total_data_transfer_mb": "Total Transfer",
+    "rule_flags": "Rule Hits",
+    "ml_anomalies": "ML Hits",
+    "avg_risk_score": "Avg Risk",
+    "max_risk_score": "Peak Risk",
+    "critical_events": "Critical",
+    "late_night_events": "Late Night",
+    "user_risk_index": "Risk Index",
+}
+
+
+def render_paginated_table(
+    df: pd.DataFrame,
+    columns: List[str],
+    key: str,
+    default_page_size: int = 15,
+    page_sizes: Tuple[int, ...] = (10, 15, 25, 50, 100),
+    empty_message: str = "No matching records found.",
+) -> None:
+    """Render a professional shadcn-style DataTable with complete pagination controls."""
+    total_rows = len(df)
+    if total_rows == 0:
+        st.info(empty_message)
+        return
+
+    page_key = f"pg_num_{key}"
+    size_key = f"pg_size_{key}"
+
+    if size_key not in st.session_state:
+        st.session_state[size_key] = default_page_size
+    page_size = int(st.session_state[size_key])
+
+    total_pages = max(1, math.ceil(total_rows / page_size))
+    if page_key not in st.session_state:
+        st.session_state[page_key] = 1
+    current_page = max(1, min(int(st.session_state[page_key]), total_pages))
+    st.session_state[page_key] = current_page
+
+    start_idx = (current_page - 1) * page_size
+    end_idx = min(start_idx + page_size, total_rows)
+    page_df = df.iloc[start_idx:end_idx]
+
+    # Build compact single-line HTML table (zero indentation -> safe from Markdown code blocks)
+    valid_cols = [c for c in columns if c in page_df.columns]
+    th_html = "".join(
+        f"<th>{html.escape(COLUMN_LABELS.get(c, c))}</th>"
+        for c in valid_cols
+    )
+
+    body_rows: List[str] = []
+    for _, row in page_df.iterrows():
+        tds = []
+        for c in valid_cols:
+            cell_html, td_cls = _fmt_cell(c, row[c])
+            cls_attr = f' class="{td_cls}"' if td_cls else ""
+            tds.append(f"<td{cls_attr}>{cell_html}</td>")
+        body_rows.append(f"<tr>{''.join(tds)}</tr>")
+
+    table_html = (
+        f'<div class="dt-wrap"><table class="dt">'
+        f"<thead><tr>{th_html}</tr></thead>"
+        f"<tbody>{''.join(body_rows)}</tbody>"
+        f"</table></div>"
+    )
+    st.markdown(table_html, unsafe_allow_html=True)
+
+    # Pagination toolbar directly below table
+    p_info, p_size, p_first, p_prev, p_ind, p_next, p_last = st.columns(
+        [2.6, 1.15, 0.55, 0.72, 1.05, 0.72, 0.55]
+    )
+    with p_info:
+        st.markdown(
+            f'<div class="pg-meta">Showing {start_idx + 1:,}–{end_idx:,} of {total_rows:,} rows</div>',
+            unsafe_allow_html=True,
+        )
+    with p_size:
+        chosen_size = st.selectbox(
+            "Rows per page",
+            options=list(page_sizes),
+            index=list(page_sizes).index(page_size) if page_size in page_sizes else 1,
+            key=f"sel_size_{key}",
+            label_visibility="collapsed",
+            format_func=lambda n: f"{n} / page",
+        )
+        if chosen_size != page_size:
+            st.session_state[size_key] = chosen_size
+            st.session_state[page_key] = 1
+            st.rerun()
+    with p_first:
+        if st.button("«", key=f"pg_first_{key}", disabled=current_page <= 1, help="First page", **STRETCH_KW):
+            st.session_state[page_key] = 1
+            st.rerun()
+    with p_prev:
+        if st.button("Prev", key=f"pg_prev_{key}", disabled=current_page <= 1, **STRETCH_KW):
+            st.session_state[page_key] = current_page - 1
+            st.rerun()
+    with p_ind:
+        st.markdown(
+            f'<div class="pg-page-indicator">{current_page} / {total_pages}</div>',
+            unsafe_allow_html=True,
+        )
+    with p_next:
+        if st.button("Next", key=f"pg_next_{key}", disabled=current_page >= total_pages, **STRETCH_KW):
+            st.session_state[page_key] = current_page + 1
+            st.rerun()
+    with p_last:
+        if st.button("»", key=f"pg_last_{key}", disabled=current_page >= total_pages, help="Last page", **STRETCH_KW):
+            st.session_state[page_key] = total_pages
+            st.rerun()
+
+
 def render_kpi_grid(cards: List[Dict[str, str]]) -> None:
-    """Render the 6 top-level KPI cards in a crisp shadcn-admin grid."""
+    """Render the 6 top-level KPI cards."""
     items_html = []
     for c in cards:
         val_cls = "kpi-value"
+        card_cls = "kpi-card"
         if c.get("tone") == "danger":
             val_cls += " kpi-value-danger"
+            card_cls += " kpi-accent-danger"
         elif c.get("tone") == "warn":
             val_cls += " kpi-value-warn"
+            card_cls += " kpi-accent-warn"
         elif c.get("tone") == "algo":
             val_cls += " kpi-value-algo"
+            card_cls += " kpi-accent-dark"
 
         items_html.append(
-            f'<div class="kpi-card">'
+            f'<div class="{card_cls}">'
             f'<div class="kpi-top">'
             f'<span class="kpi-label">{html.escape(c["label"])}</span>'
-            f'<span class="kpi-icon">{ICONS[c["icon"]]}</span>'
-            f'</div>'
+            f'<span class="kpi-icon-box">{ICONS[c["icon"]]}</span>'
+            f"</div>"
             f'<div class="{val_cls}" title="{html.escape(c["value"])}">{html.escape(c["value"])}</div>'
             f'<div class="kpi-sub">{html.escape(c["sub"])}</div>'
-            f'</div>'
+            f"</div>"
         )
     st.markdown(f'<div class="kpi-grid">{"".join(items_html)}</div>', unsafe_allow_html=True)
 
 
 def render_mini_stats(items: List[Tuple[str, str, str, str]]) -> None:
-    """Render a 4-column mini stat strip. Each tuple: (label, value, sub, color_hex)."""
+    """Render a 4-column mini stat strip."""
     cards_html = []
     for label, value, sub, color in items:
         style_attr = f' style="color:{color};"' if color else ""
@@ -741,13 +1121,13 @@ def render_mini_stats(items: List[Tuple[str, str, str, str]]) -> None:
             f'<div class="mini-label">{html.escape(label)}</div>'
             f'<div class="mini-val"{style_attr}>{html.escape(value)}</div>'
             f'<div class="mini-sub">{html.escape(sub)}</div>'
-            f'</div>'
+            f"</div>"
         )
     st.markdown(f'<div class="mini-grid-4">{"".join(cards_html)}</div>', unsafe_allow_html=True)
 
 
 def render_panel_header(title: str, desc: str = "", chip: str = "") -> None:
-    """Render a crisp section header with optional right-aligned monospace formula chip."""
+    """Render a clean section header with optional right-aligned monospace chip."""
     chip_html = f'<span class="mono-chip">{html.escape(chip)}</span>' if chip else ""
     desc_html = f'<p class="panel-desc">{html.escape(desc)}</p>' if desc else ""
     st.markdown(
@@ -757,7 +1137,7 @@ def render_panel_header(title: str, desc: str = "", chip: str = "") -> None:
 
 
 def render_confusion_matrix_figure(cm: list, algo_name: str) -> go.Figure:
-    """Create a refined neutral-slate Plotly heatmap for a 2x2 confusion matrix."""
+    """Create a neutral-slate Plotly heatmap for a 2x2 confusion matrix."""
     tn, fp = cm[0][0], cm[0][1]
     fn, tp = cm[1][0], cm[1][1]
     z = [[tn, fp], [fn, tp]]
@@ -779,7 +1159,7 @@ def render_confusion_matrix_figure(cm: list, algo_name: str) -> go.Figure:
             ygap=4,
         )
     )
-    fig = style_plotly(fig, height=360, show_legend=False)
+    fig = style_plotly(fig, height=345, show_legend=False)
     fig.update_layout(
         title={"text": f"Confusion Matrix — {algo_name}"},
         xaxis_title="Predicted Label",
@@ -791,7 +1171,7 @@ def render_confusion_matrix_figure(cm: list, algo_name: str) -> go.Figure:
 
 
 def execute_full_pipeline(raw_df: pd.DataFrame, source_label: str) -> None:
-    """Run cleaning -> Layer 1 rules -> Layer 2 ML -> Intelligent Risk Scoring and store in session state."""
+    """Run cleaning -> Layer 1 rules -> Layer 2 ML -> Risk Scoring and reset pagination."""
     cleaned = clean_logs(raw_df)
     with_rules = apply_rule_based_detection(cleaned)
     with_ml, ml_report = run_ml_pipeline(with_rules, artifacts_dir=DEFAULT_ARTIFACTS_DIR)
@@ -804,11 +1184,26 @@ def execute_full_pipeline(raw_df: pd.DataFrame, source_label: str) -> None:
     st.session_state["source_label"] = source_label
     st.session_state["data_loaded"] = True
 
+    # Reset pagination pages when a new dataset is loaded
+    for k in list(st.session_state.keys()):
+        if k.startswith("pg_num_"):
+            st.session_state[k] = 1
 
-# Apply design system CSS
-inject_design_system()
 
-# Auto-load default 5,000 synthetic logs on initial launch (unless user clicked Clear Data)
+# --- Session State Defaults ---
+if "sidebar_collapsed" not in st.session_state:
+    st.session_state["sidebar_collapsed"] = False
+if "active_page" not in st.session_state:
+    st.session_state["active_page"] = "raw_logs"
+if "open_data_expander" not in st.session_state:
+    st.session_state["open_data_expander"] = False
+
+sidebar_collapsed: bool = bool(st.session_state["sidebar_collapsed"])
+
+# Inject CSS tailored to expanded vs 72px icon-rail state
+inject_design_system(sidebar_collapsed=sidebar_collapsed)
+
+# Auto-load default 5,000 synthetic logs on initial launch (unless manually cleared)
 if not st.session_state.get("data_loaded") and not st.session_state.get("manually_cleared", False):
     with st.spinner("Initializing default 5,000 synthetic logs & training ML models..."):
         default_df = generate_synthetic_logs(num_logs=5000, num_users=200, anomaly_ratio=0.09, seed=42)
@@ -817,175 +1212,214 @@ if not st.session_state.get("data_loaded") and not st.session_state.get("manuall
             source_label="Synthetic (5,000 rows · 200 users)",
         )
 
-NAV_GROUPS: List[Tuple[str, List[Tuple[str, str]]]] = [
-    (
-        "Overview & Logs",
-        [
-            ("raw_logs", "Raw Logs"),
-            ("user_summary", "User Activity Summary"),
-            ("eda", "EDA"),
-        ],
-    ),
-    (
-        "Detection Layers",
-        [
-            ("rule_flags", "Rule-Based Flags"),
-            ("ml_anomalies", "ML Anomalies"),
-        ],
-    ),
-    (
-        "Analytics & Risk",
-        [
-            ("charts", "Charts"),
-            ("model_comparison", "Model Comparison"),
-            ("risk_ranking", "Intelligent Risk Ranking"),
-        ],
-    ),
-]
-
-if "active_page" not in st.session_state:
-    st.session_state["active_page"] = "raw_logs"
-
-# --- Sidebar: Brand, Navigation Menu, Data Source Expander ---
 uploader_key = st.session_state.get("uploader_key", 0)
 data_is_loaded = bool(st.session_state.get("data_loaded"))
 
+# ==================== SIDEBAR (EXPANDED <-> 72px ICON RAIL) ====================
 with st.sidebar:
-    st.markdown(
-        f'<div class="sidebar-brand">'
-        f'<div class="sidebar-brand-icon">{ICONS["shield"]}</div>'
-        f'<div><div class="sidebar-brand-title">Insider Threat ML</div>'
-        f'<div class="sidebar-brand-sub">Dual-Layer Security Console</div></div>'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
-
-    for group_label, items in NAV_GROUPS:
-        st.markdown(f'<div class="sidebar-nav-group">{html.escape(group_label)}</div>', unsafe_allow_html=True)
-        for page_id, page_label in items:
-            is_active = st.session_state["active_page"] == page_id
-            if st.button(
-                page_label,
-                key=f"nav_{page_id}",
-                type="primary" if is_active else "secondary",
-                **STRETCH_KW,
-            ):
-                st.session_state["active_page"] = page_id
-                st.rerun()
-
-    with st.expander("Data Source & Generator", expanded=not data_is_loaded):
-        input_mode = st.radio(
-            "Select Data Source",
-            options=["Generate Synthetic Logs", "Upload CSV", "Upload Wazuh JSON"],
-            index=0,
-            label_visibility="collapsed",
-        )
-
-        if input_mode == "Generate Synthetic Logs":
-            num_logs = st.slider(
-                "Synthetic Log Volume",
-                min_value=1000,
-                max_value=10000,
-                value=5000,
-                step=500,
-                help="Generates logs across 200 users with ~9% injected insider-threat anomalies.",
-            )
-            seed = st.number_input("Random Seed", min_value=1, max_value=9999, value=42, step=1)
-            st.caption("Cohort: 200 users · ~9% injected anomalies")
-
-            if st.button("Generate & Run Pipeline", type="primary", **STRETCH_KW):
-                with st.spinner("Generating logs & running ML pipeline..."):
-                    synth_df = generate_synthetic_logs(
-                        num_logs=num_logs,
-                        num_users=200,
-                        anomaly_ratio=0.09,
-                        seed=int(seed),
-                    )
-                    execute_full_pipeline(
-                        synth_df,
-                        source_label=f"Synthetic ({num_logs:,} rows · 200 users)",
-                    )
-                st.rerun()
-
-        elif input_mode == "Upload CSV":
-            st.caption("Requires 11 standard schema columns.")
-            uploaded_csv = st.file_uploader(
-                "Upload Log CSV",
-                type=["csv"],
-                key=f"csv_uploader_{uploader_key}",
-            )
-            if uploaded_csv is not None:
-                if st.button("Analyze Uploaded CSV", type="primary", **STRETCH_KW):
-                    try:
-                        with st.spinner("Validating CSV & running pipeline..."):
-                            raw_csv = load_csv_logs(uploaded_csv)
-                            execute_full_pipeline(raw_csv, source_label=f"CSV · {uploaded_csv.name}")
-                        st.rerun()
-                    except Exception as exc:
-                        st.error(f"CSV Error: {exc}")
-
-            if os.path.exists(SAMPLE_CSV_PATH):
-                if st.button("Load Bundled Sample CSV", **STRETCH_KW):
-                    with st.spinner("Loading sample CSV..."):
-                        raw_sample = load_csv_logs(SAMPLE_CSV_PATH)
-                        execute_full_pipeline(raw_sample, source_label="Sample CSV (65 rows)")
-                    st.rerun()
-
-        else:  # Upload Wazuh JSON
-            st.caption("Parses Wazuh JSON/NDJSON into the 11-column schema without installing Wazuh.")
-            uploaded_json = st.file_uploader(
-                "Upload Wazuh JSON / NDJSON",
-                type=["json", "jsonl", "log"],
-                key=f"wazuh_uploader_{uploader_key}",
-            )
-            if uploaded_json is not None:
-                if st.button("Parse & Analyze Wazuh JSON", type="primary", **STRETCH_KW):
-                    try:
-                        with st.spinner("Parsing Wazuh alerts & running pipeline..."):
-                            wazuh_df = parse_wazuh_json(uploaded_json)
-                            execute_full_pipeline(wazuh_df, source_label=f"Wazuh · {uploaded_json.name}")
-                        st.rerun()
-                    except Exception as exc:
-                        st.error(f"Wazuh JSON Error: {exc}")
-
-            if os.path.exists(WAZUH_SAMPLE_PATH):
-                if st.button(
-                    "Load Sample Wazuh JSON",
-                    type="primary" if uploaded_json is None else "secondary",
-                    **STRETCH_KW,
-                ):
-                    with st.spinner("Parsing wazuh_sample.json..."):
-                        wazuh_demo = parse_wazuh_json(WAZUH_SAMPLE_PATH)
-                        execute_full_pipeline(wazuh_demo, source_label="Wazuh Sample (150 alerts)")
-                    st.rerun()
-
-        if st.button("Clear Data", **STRETCH_KW):
-            for key in ["df", "user_summary", "ml_report", "source_label", "data_loaded"]:
-                st.session_state.pop(key, None)
-            st.session_state["manually_cleared"] = True
-            st.session_state["uploader_key"] = uploader_key + 1
-            st.rerun()
-
-    if st.session_state.get("data_loaded"):
-        meta_sb = st.session_state["ml_report"]["metadata"]
-        smote_txt = "Applied" if meta_sb["smote_applied"] else "Skipped"
+    if sidebar_collapsed:
+        # Compact 72px Icon Rail (never disappears!)
         st.markdown(
-            f'<div class="sidebar-status-card">'
-            f'<div class="sidebar-section-label" style="margin-top:0;">Active Run</div>'
-            f'<div class="sidebar-status-row"><span class="sidebar-status-k">Dataset</span><span class="sidebar-status-v" title="{html.escape(st.session_state["source_label"])}">{html.escape(st.session_state["source_label"])}</span></div>'
-            f'<div class="sidebar-status-row"><span class="sidebar-status-k">Split</span><span class="sidebar-status-v">70% / 30%</span></div>'
-            f'<div class="sidebar-status-row"><span class="sidebar-status-k">SMOTE</span><span class="sidebar-status-v">{smote_txt}</span></div>'
-            f'<div class="sidebar-status-row"><span class="sidebar-status-k">Artifacts</span><span class="sidebar-status-v">artifacts/*.joblib</span></div>'
-            f'</div>',
+            f'<div class="sidebar-brand-icon sidebar-brand-icon-center">{ICONS["shield"]}</div>',
             unsafe_allow_html=True,
         )
+        if _icon_button(
+            "",
+            key="sb_expand_btn",
+            icon=":material/left_panel_open:",
+            fallback_label="»",
+            help_text="Expand sidebar",
+            btn_type="secondary",
+        ):
+            st.session_state["sidebar_collapsed"] = False
+            st.rerun()
+
+        st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
+
+        for _, items in NAV_GROUPS:
+            for page_id, page_label, mat_icon, short_code in items:
+                is_active = st.session_state["active_page"] == page_id
+                if _icon_button(
+                    "",
+                    key=f"rail_nav_{page_id}",
+                    icon=mat_icon,
+                    fallback_label=short_code,
+                    help_text=page_label,
+                    btn_type="primary" if is_active else "secondary",
+                ):
+                    st.session_state["active_page"] = page_id
+                    st.rerun()
+
+        st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
+
+        if _icon_button(
+            "",
+            key="rail_data_btn",
+            icon=":material/database:",
+            fallback_label="DS",
+            help_text="Open Data Source & Generator",
+            btn_type="secondary",
+        ):
+            st.session_state["sidebar_collapsed"] = False
+            st.session_state["open_data_expander"] = True
+            st.rerun()
+
+    else:
+        # Full 262px Professional Dashboard Sidebar
+        b_col, t_col = st.columns([4.2, 1.1])
+        with b_col:
+            st.markdown(
+                f'<div class="sidebar-brand-row">'
+                f'<div class="sidebar-brand-icon">{ICONS["shield"]}</div>'
+                f'<div><div class="sidebar-brand-title">Insider Threat ML</div>'
+                f'<div class="sidebar-brand-sub">Security Console</div></div>'
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+        with t_col:
+            if _icon_button(
+                "",
+                key="sb_collapse_btn",
+                icon=":material/left_panel_close:",
+                fallback_label="«",
+                help_text="Collapse to icon bar",
+                btn_type="secondary",
+            ):
+                st.session_state["sidebar_collapsed"] = True
+                st.rerun()
+
+        st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
+
+        for group_label, items in NAV_GROUPS:
+            st.markdown(f'<div class="sidebar-nav-group">{html.escape(group_label)}</div>', unsafe_allow_html=True)
+            for page_id, page_label, mat_icon, _ in items:
+                is_active = st.session_state["active_page"] == page_id
+                if _icon_button(
+                    page_label,
+                    key=f"nav_{page_id}",
+                    icon=mat_icon,
+                    btn_type="primary" if is_active else "secondary",
+                ):
+                    st.session_state["active_page"] = page_id
+                    st.rerun()
+
+        exp_default = (not data_is_loaded) or bool(st.session_state.get("open_data_expander", False))
+        st.session_state["open_data_expander"] = False
+
+        with st.expander("Data Source & Generator", expanded=exp_default):
+            input_mode = st.radio(
+                "Select Data Source",
+                options=["Generate Synthetic Logs", "Upload CSV", "Upload Wazuh JSON"],
+                index=0,
+                label_visibility="collapsed",
+            )
+
+            if input_mode == "Generate Synthetic Logs":
+                num_logs = st.slider(
+                    "Synthetic Log Volume",
+                    min_value=1000,
+                    max_value=10000,
+                    value=5000,
+                    step=500,
+                    help="Generates logs across 200 users with ~9% injected insider-threat anomalies.",
+                )
+                seed = st.number_input("Random Seed", min_value=1, max_value=9999, value=42, step=1)
+                st.caption("Cohort: 200 users · ~9% injected anomalies")
+
+                if st.button("Generate & Run Pipeline", type="primary", **STRETCH_KW):
+                    with st.spinner("Generating logs & running ML pipeline..."):
+                        synth_df = generate_synthetic_logs(
+                            num_logs=num_logs,
+                            num_users=200,
+                            anomaly_ratio=0.09,
+                            seed=int(seed),
+                        )
+                        execute_full_pipeline(
+                            synth_df,
+                            source_label=f"Synthetic ({num_logs:,} rows · 200 users)",
+                        )
+                    st.rerun()
+
+            elif input_mode == "Upload CSV":
+                st.caption("Requires 11 standard schema columns.")
+                uploaded_csv = st.file_uploader(
+                    "Upload Log CSV",
+                    type=["csv"],
+                    key=f"csv_uploader_{uploader_key}",
+                )
+                if uploaded_csv is not None:
+                    if st.button("Analyze Uploaded CSV", type="primary", **STRETCH_KW):
+                        try:
+                            with st.spinner("Validating CSV & running pipeline..."):
+                                raw_csv = load_csv_logs(uploaded_csv)
+                                execute_full_pipeline(raw_csv, source_label=f"CSV · {uploaded_csv.name}")
+                            st.rerun()
+                        except Exception as exc:
+                            st.error(f"CSV Error: {exc}")
+
+                if os.path.exists(SAMPLE_CSV_PATH):
+                    if st.button("Load Bundled Sample CSV", **STRETCH_KW):
+                        with st.spinner("Loading sample CSV..."):
+                            raw_sample = load_csv_logs(SAMPLE_CSV_PATH)
+                            execute_full_pipeline(raw_sample, source_label="Sample CSV (65 rows)")
+                        st.rerun()
+
+            else:  # Upload Wazuh JSON
+                st.caption("Parses Wazuh JSON/NDJSON into the 11-column schema without installing Wazuh.")
+                uploaded_json = st.file_uploader(
+                    "Upload Wazuh JSON / NDJSON",
+                    type=["json", "jsonl", "log"],
+                    key=f"wazuh_uploader_{uploader_key}",
+                )
+                if uploaded_json is not None:
+                    if st.button("Parse & Analyze Wazuh JSON", type="primary", **STRETCH_KW):
+                        try:
+                            with st.spinner("Parsing Wazuh alerts & running pipeline..."):
+                                wazuh_df = parse_wazuh_json(uploaded_json)
+                                execute_full_pipeline(wazuh_df, source_label=f"Wazuh · {uploaded_json.name}")
+                            st.rerun()
+                        except Exception as exc:
+                            st.error(f"Wazuh JSON Error: {exc}")
+
+                if os.path.exists(WAZUH_SAMPLE_PATH):
+                    if st.button(
+                        "Load Sample Wazuh JSON",
+                        type="primary" if uploaded_json is None else "secondary",
+                        **STRETCH_KW,
+                    ):
+                        with st.spinner("Parsing wazuh_sample.json..."):
+                            wazuh_demo = parse_wazuh_json(WAZUH_SAMPLE_PATH)
+                            execute_full_pipeline(wazuh_demo, source_label="Wazuh Sample (150 alerts)")
+                        st.rerun()
+
+            if st.button("Clear Data", **STRETCH_KW):
+                for key in ["df", "user_summary", "ml_report", "source_label", "data_loaded"]:
+                    st.session_state.pop(key, None)
+                st.session_state["manually_cleared"] = True
+                st.session_state["uploader_key"] = uploader_key + 1
+                st.rerun()
+
+        if st.session_state.get("data_loaded"):
+            meta_sb = st.session_state["ml_report"]["metadata"]
+            smote_txt = "Applied" if meta_sb["smote_applied"] else "Skipped"
+            st.markdown(
+                f'<div class="sidebar-status-card">'
+                f'<div class="sidebar-nav-group" style="padding:0 0 4px 0;">Active Run</div>'
+                f'<div class="sidebar-status-row"><span class="sidebar-status-k">Dataset</span><span class="sidebar-status-v" title="{html.escape(st.session_state["source_label"])}">{html.escape(st.session_state["source_label"])}</span></div>'
+                f'<div class="sidebar-status-row"><span class="sidebar-status-k">Split</span><span class="sidebar-status-v">70% / 30%</span></div>'
+                f'<div class="sidebar-status-row"><span class="sidebar-status-k">SMOTE</span><span class="sidebar-status-v">{smote_txt}</span></div>'
+                f'<div class="sidebar-status-row"><span class="sidebar-status-k">Artifacts</span><span class="sidebar-status-v">artifacts/*.joblib</span></div>'
+                f"</div>",
+                unsafe_allow_html=True,
+            )
 
 if not st.session_state.get("data_loaded"):
     st.markdown(
-        '<div class="page-header">'
-        '<div><h1 class="page-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>'
-        '<p class="page-subtitle">No active dataset loaded. Open Data Source &amp; Generator in the sidebar to load data.</p></div>'
-        '</div>',
+        '<div class="console-header">'
+        '<div><div class="breadcrumb">Security Console <span>/</span> <span class="breadcrumb-cur">No Dataset</span></div>'
+        '<h1 class="console-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>'
+        '<p class="console-sub">Open Data Source &amp; Generator in the sidebar to generate synthetic logs, upload CSV, or load Wazuh JSON.</p></div>'
+        "</div>",
         unsafe_allow_html=True,
     )
     st.stop()
@@ -998,6 +1432,9 @@ ml_report: Dict[str, Any] = st.session_state["ml_report"]
 metadata: Dict[str, Any] = ml_report["metadata"]
 comparison_df: pd.DataFrame = ml_report["comparison_df"]
 
+active_page = st.session_state.get("active_page", "raw_logs")
+page_title, page_group = PAGE_META.get(active_page, ("Raw Logs", "Overview & Logs"))
+
 # --- Compute Top-Level KPIs ---
 total_users = int(df["user_id"].nunique())
 total_logs = int(len(df))
@@ -1006,15 +1443,19 @@ ml_anomalies_count = int(df["ml_anomaly"].sum())
 critical_risk_count = int((df["risk_level"] == "Critical").sum())
 best_algorithm = str(ml_report["best_algorithm"])
 
-# --- Page Header ---
+# --- Console Header Bar ---
 st.markdown(
-    f'<div class="page-header">'
-    f'<div><h1 class="page-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>'
-    f'<p class="page-subtitle">Dual-layer SIEM analytics — Rule-Based Layer 1, SMOTE-balanced ML Layer 2, and 0–100 Intelligent Risk Scoring.</p></div>'
+    f'<div class="console-header">'
+    f'<div>'
+    f'<div class="breadcrumb">Insider Threat Detection <span>/</span> {html.escape(page_group)} <span>/</span> <span class="breadcrumb-cur">{html.escape(page_title)}</span></div>'
+    f'<h1 class="console-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>'
+    f'<p class="console-sub">Dual-layer SIEM engine — Rule-Based Layer 1, SMOTE-balanced ML Layer 2, and 0–100 Intelligent Risk Scoring.</p>'
+    f"</div>"
     f'<div class="header-chips">'
     f'<span class="mono-chip"><span class="dot-live"></span> {html.escape(st.session_state["source_label"])}</span>'
     f'<span class="mono-chip mono-chip-dark">Best: {html.escape(best_algorithm)}</span>'
-    f'</div></div>',
+    f"</div>"
+    f"</div>",
     unsafe_allow_html=True,
 )
 
@@ -1063,17 +1504,15 @@ render_kpi_grid(
     ]
 )
 
-active_page = st.session_state.get("active_page", "raw_logs")
-
 # ==================== VIEW 1: RAW LOGS ====================
 if active_page == "raw_logs":
     render_panel_header(
         "Raw Security Logs",
-        "Standardized 11-column log feed enriched with Intelligent Risk Score and Risk Level.",
+        "Standardized 11-column log stream enriched with Intelligent Risk Score and severity tier.",
         chip=f"{total_logs:,} entries",
     )
 
-    fcol1, fcol2, fcol3 = st.columns([1.2, 1.0, 1.5])
+    fcol1, fcol2, fcol3, fcol4 = st.columns([1.2, 1.0, 1.5, 0.8])
     with fcol1:
         user_filter = st.text_input("Filter User ID", placeholder="e.g. USR001", key="raw_user_filter")
     with fcol2:
@@ -1097,45 +1536,82 @@ if active_page == "raw_logs":
     if risk_filter:
         filtered_raw = filtered_raw[filtered_raw["risk_level"].isin(risk_filter)]
 
-    display_raw_cols = EXPECTED_COLUMNS + ["risk_score", "risk_level"]
-    st.dataframe(filtered_raw[display_raw_cols], **STRETCH_KW, hide_index=True, height=430)
-
-    dl_col1, dl_col2 = st.columns([3, 1])
-    with dl_col1:
-        st.caption(f"Showing {len(filtered_raw):,} of {len(df):,} log records")
-    with dl_col2:
+    with fcol4:
+        st.markdown('<div style="height:26px;"></div>', unsafe_allow_html=True)
         csv_export = filtered_raw[EXPECTED_COLUMNS].to_csv(index=False).encode("utf-8")
         st.download_button(
-            label="Export 11-Column CSV",
+            label="Export CSV",
             data=csv_export,
             file_name="insider_threat_logs.csv",
             mime="text/csv",
             **STRETCH_KW,
         )
 
+    raw_display_cols = [
+        "timestamp",
+        "user_id",
+        "event_type",
+        "login_status",
+        "file_access_count",
+        "failed_login_count",
+        "session_duration_minutes",
+        "data_transfer_mb",
+        "source_ip",
+        "destination",
+        "risk_score",
+        "risk_level",
+    ]
+    render_paginated_table(filtered_raw, raw_display_cols, key="raw_logs", default_page_size=15)
+
 # ==================== VIEW 2: USER ACTIVITY SUMMARY ====================
 elif active_page == "user_summary":
     render_panel_header(
         "User Activity Summary",
-        "Per-user behavioral aggregates sorted by peak risk score and critical event count.",
+        "Per-user behavioral profile sorted by peak risk score, average score, and critical incidents.",
         chip=f"{len(user_summary):,} users",
     )
 
-    search_user = st.text_input("Search User ID", placeholder="e.g. USR012", key="summary_user_search")
+    u_col1, u_col2 = st.columns([1.4, 1.0])
+    with u_col1:
+        search_user = st.text_input("Search User ID", placeholder="e.g. USR012", key="summary_user_search")
+    with u_col2:
+        only_flagged = st.selectbox(
+            "Account Filter",
+            options=["All Users", "Users with Critical Alerts", "Users with Rule or ML Flags"],
+            key="summary_account_filter",
+        )
+
     summary_view = user_summary.copy()
     if search_user.strip():
         summary_view = summary_view[
             summary_view["user_id"].str.contains(search_user.strip(), case=False, na=False)
         ]
+    if only_flagged == "Users with Critical Alerts":
+        summary_view = summary_view[summary_view["critical_events"] > 0]
+    elif only_flagged == "Users with Rule or ML Flags":
+        summary_view = summary_view[(summary_view["rule_flags"] > 0) | (summary_view["ml_anomalies"] > 0)]
 
-    st.dataframe(summary_view, **STRETCH_KW, hide_index=True, height=460)
-    st.caption(f"Displaying {len(summary_view):,} of {len(user_summary):,} tracked accounts")
+    summary_cols = [
+        "user_id",
+        "total_events",
+        "total_login_count",
+        "failed_login_count",
+        "avg_session_duration",
+        "total_file_access",
+        "total_data_transfer_mb",
+        "rule_flags",
+        "ml_anomalies",
+        "critical_events",
+        "avg_risk_score",
+        "max_risk_score",
+    ]
+    render_paginated_table(summary_view, summary_cols, key="user_summary", default_page_size=15)
 
 # ==================== VIEW 3: RULE-BASED FLAGS ====================
 elif active_page == "rule_flags":
     render_panel_header(
         "Layer 1: Rule-Based Detection",
-        "Deterministic policy thresholds evaluated per event before ML scoring.",
+        "Deterministic security policy thresholds evaluated per event prior to ML anomaly scoring.",
         chip=f"{rule_flags_count:,} flagged",
     )
 
@@ -1146,7 +1622,7 @@ elif active_page == "rule_flags":
             f'<div class="kv-row">'
             f'<span class="kv-key">{html.escape(str(r["Rule"]))}</span>'
             f'<span class="kv-val">{int(r["Flagged Events"]):,}</span>'
-            f'</div>'
+            f"</div>"
             for _, r in rule_breakdown_df.iterrows()
         )
         st.markdown(
@@ -1154,9 +1630,9 @@ elif active_page == "rule_flags":
             f'<div class="kv-row" style="background:#FAFAFA;">'
             f'<span class="kv-key" style="color:#09090B;font-weight:600;">Active Policy Rule</span>'
             f'<span class="kv-val" style="color:#71717A;">Hits</span>'
-            f'</div>'
-            f'{rule_rows_html}'
-            f'</div>',
+            f"</div>"
+            f"{rule_rows_html}"
+            f"</div>",
             unsafe_allow_html=True,
         )
     with rb_right:
@@ -1169,35 +1645,38 @@ elif active_page == "rule_flags":
             color_discrete_sequence=[ZINC_900],
             text_auto=True,
         )
-        fig_rules = style_plotly(fig_rules, height=265, show_legend=False)
+        fig_rules = style_plotly(fig_rules, height=250, show_legend=False)
         fig_rules.update_layout(yaxis={"categoryorder": "total ascending", "title": ""})
         fig_rules.update_xaxes(showgrid=True, gridcolor="#F4F4F5")
         fig_rules.update_yaxes(showgrid=False)
         st.plotly_chart(fig_rules, **STRETCH_KW)
 
     flagged_rules_df = df[df["rule_flag"] == 1].sort_values("risk_score", ascending=False)
-    if not flagged_rules_df.empty:
-        rule_cols = [
-            "timestamp",
-            "user_id",
-            "event_type",
-            "failed_login_count",
-            "file_access_count",
-            "session_duration_minutes",
-            "data_transfer_mb",
-            "rule_reasons",
-            "risk_score",
-            "risk_level",
-        ]
-        st.dataframe(flagged_rules_df[rule_cols], **STRETCH_KW, hide_index=True, height=380)
-    else:
-        st.info("No logs triggered Layer 1 rule thresholds.")
+    rule_cols = [
+        "timestamp",
+        "user_id",
+        "event_type",
+        "failed_login_count",
+        "file_access_count",
+        "session_duration_minutes",
+        "data_transfer_mb",
+        "rule_reasons",
+        "risk_score",
+        "risk_level",
+    ]
+    render_paginated_table(
+        flagged_rules_df,
+        rule_cols,
+        key="rule_flags",
+        default_page_size=15,
+        empty_message="No logs triggered Layer 1 rule thresholds.",
+    )
 
 # ==================== VIEW 4: ML ANOMALIES ====================
 elif active_page == "ml_anomalies":
     render_panel_header(
         "Layer 2: Machine Learning Anomaly Detection",
-        "Unsupervised & boundary anomaly models calibrated with SMOTE on the 70% training split.",
+        "Unsupervised & boundary anomaly models calibrated with SMOTE strictly on the 70% training split.",
         chip=f"Selected: {best_algorithm}",
     )
 
@@ -1225,23 +1704,26 @@ elif active_page == "ml_anomalies":
     )
 
     ml_flagged_df = df[df["ml_anomaly"] == 1].sort_values("ml_anomaly_score", ascending=False)
-    if not ml_flagged_df.empty:
-        ml_cols = [
-            "timestamp",
-            "user_id",
-            "event_type",
-            "file_access_count",
-            "failed_login_count",
-            "session_duration_minutes",
-            "data_transfer_mb",
-            "ml_anomaly_score",
-            "rule_flag",
-            "risk_score",
-            "risk_level",
-        ]
-        st.dataframe(ml_flagged_df[ml_cols], **STRETCH_KW, hide_index=True, height=400)
-    else:
-        st.info("No anomalies flagged by the selected ML model.")
+    ml_cols = [
+        "timestamp",
+        "user_id",
+        "event_type",
+        "file_access_count",
+        "failed_login_count",
+        "session_duration_minutes",
+        "data_transfer_mb",
+        "ml_anomaly_score",
+        "rule_flag",
+        "risk_score",
+        "risk_level",
+    ]
+    render_paginated_table(
+        ml_flagged_df,
+        ml_cols,
+        key="ml_anomalies",
+        default_page_size=15,
+        empty_message="No anomalies flagged by the selected ML model.",
+    )
 
 # ==================== VIEW 5: CHARTS ====================
 elif active_page == "charts":
@@ -1261,7 +1743,7 @@ elif active_page == "charts":
         title="Intelligent Risk Score Histogram (0–100)",
         labels={"risk_score": "Risk Score", "count": "Events", "risk_level": "Risk Level"},
     )
-    fig_hist = style_plotly(fig_hist, height=370, show_legend=True)
+    fig_hist = style_plotly(fig_hist, height=360, show_legend=True)
     fig_hist.update_layout(barmode="stack")
     for boundary, label in [(30, "Medium 31"), (60, "High 61"), (80, "Critical 81")]:
         fig_hist.add_vline(
@@ -1274,8 +1756,6 @@ elif active_page == "charts":
             annotation_font={"size": 10.5, "color": ZINC_500},
         )
     st.plotly_chart(fig_hist, **STRETCH_KW)
-
-    st.markdown('<div style="border-top:1px solid #E4E4E7; margin:16px 0;"></div>', unsafe_allow_html=True)
 
     sc1, sc2, sc3 = st.columns(3)
     with sc1:
@@ -1328,7 +1808,7 @@ elif active_page == "charts":
         ],
         title=f"Behavioral Scatter Plot — {x_feat} vs {y_feat}",
     )
-    fig_scatter = style_plotly(fig_scatter, height=430, show_legend=True)
+    fig_scatter = style_plotly(fig_scatter, height=420, show_legend=True)
     fig_scatter.update_xaxes(showgrid=True, gridcolor="#F4F4F5")
     st.plotly_chart(fig_scatter, **STRETCH_KW)
 
@@ -1356,11 +1836,23 @@ elif active_page == "eda":
     eda_left, eda_right = st.columns([1.05, 1.35])
     with eda_left:
         st.markdown("**Missing Values & Column Profile**")
-        st.dataframe(missing_df, **STRETCH_KW, hide_index=True, height=340)
+        render_paginated_table(
+            missing_df,
+            list(missing_df.columns),
+            key="eda_missing",
+            default_page_size=10,
+            page_sizes=(5, 10, 15),
+        )
 
     with eda_right:
         st.markdown("**Descriptive Statistics (4 ML Numeric Features)**")
-        st.dataframe(stats_df, **STRETCH_KW, hide_index=True, height=200)
+        render_paginated_table(
+            stats_df,
+            list(stats_df.columns),
+            key="eda_stats",
+            default_page_size=10,
+            page_sizes=(4, 10),
+        )
 
         corr = df[NUMERIC_FEATURES].corr().round(2)
         fig_corr = px.imshow(
@@ -1371,7 +1863,7 @@ elif active_page == "eda":
             zmax=1,
             title="Feature Correlation Matrix",
         )
-        fig_corr = style_plotly(fig_corr, height=270, show_legend=False)
+        fig_corr = style_plotly(fig_corr, height=265, show_legend=False)
         fig_corr.update_layout(coloraxis_showscale=False)
         fig_corr.update_yaxes(showgrid=False)
         st.plotly_chart(fig_corr, **STRETCH_KW)
@@ -1418,7 +1910,13 @@ elif active_page == "model_comparison":
         unsafe_allow_html=True,
     )
 
-    st.dataframe(comparison_df, **STRETCH_KW, hide_index=True)
+    render_paginated_table(
+        comparison_df,
+        list(comparison_df.columns),
+        key="model_comparison",
+        default_page_size=10,
+        page_sizes=(5, 10),
+    )
 
     mc_left, mc_right = st.columns([1.3, 1.0])
     with mc_left:
@@ -1513,7 +2011,25 @@ elif active_page == "risk_ranking":
         st.plotly_chart(fig_top_users, **STRETCH_KW)
 
     st.markdown("**Top 10 Riskiest Users**")
-    st.dataframe(top_10_users, **STRETCH_KW, hide_index=True, height=320)
+    top_user_cols = [
+        "user_id",
+        "user_risk_index",
+        "max_risk_score",
+        "avg_risk_score",
+        "critical_events",
+        "rule_flags",
+        "ml_anomalies",
+        "total_data_transfer_mb",
+        "total_file_access",
+        "failed_login_count",
+    ]
+    render_paginated_table(
+        top_10_users,
+        top_user_cols,
+        key="top_10_users",
+        default_page_size=10,
+        page_sizes=(5, 10),
+    )
 
     st.markdown("**Top 100 High-Risk Events**")
     top_100_events = df.sort_values(
@@ -1528,20 +2044,24 @@ elif active_page == "risk_ranking":
         "risk_level",
         "rule_flag",
         "ml_anomaly",
-        "ml_anomaly_score",
         "data_transfer_mb",
         "file_access_count",
         "failed_login_count",
         "session_duration_minutes",
-        "destination",
         "rule_reasons",
     ]
-    st.dataframe(top_100_events[top_event_cols], **STRETCH_KW, hide_index=True, height=400)
+    render_paginated_table(
+        top_100_events,
+        top_event_cols,
+        key="top_100_events",
+        default_page_size=15,
+        page_sizes=(10, 15, 25, 50, 100),
+    )
 
 st.markdown(
     '<div class="app-footer">'
-    '<span>An Intelligent System for Insider Threat Detection Using Machine Learning</span>'
-    '<span>Streamlit &middot; Scikit-learn &middot; Imbalanced-learn (SMOTE) &middot; Plotly</span>'
-    '</div>',
+    "<span>An Intelligent System for Insider Threat Detection Using Machine Learning</span>"
+    "<span>Streamlit &middot; Scikit-learn &middot; Imbalanced-learn (SMOTE) &middot; Plotly</span>"
+    "</div>",
     unsafe_allow_html=True,
 )
