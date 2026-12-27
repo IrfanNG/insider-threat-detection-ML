@@ -532,6 +532,91 @@ def inject_design_system() -> None:
             border-color: #D4D4D8 !important;
         }
 
+        /* Sidebar navigation buttons (shadcn-admin style) */
+        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button {
+            justify-content: flex-start !important;
+            text-align: left !important;
+            border-radius: 6px !important;
+            padding: 0.36rem 0.65rem !important;
+            font-size: 13px !important;
+            min-height: 34px !important;
+            box-shadow: none !important;
+        }
+        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[kind="secondary"],
+        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[data-testid="stBaseButton-secondary"] {
+            background-color: transparent !important;
+            border: 1px solid transparent !important;
+            color: #52525B !important;
+            font-weight: 500 !important;
+        }
+        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[kind="secondary"]:hover,
+        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[data-testid="stBaseButton-secondary"]:hover {
+            background-color: #F4F4F5 !important;
+            color: #09090B !important;
+        }
+        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[kind="primary"],
+        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[data-testid="stBaseButton-primary"] {
+            background-color: #EFEFF2 !important;
+            border: 1px solid #E4E4E7 !important;
+            color: #09090B !important;
+            font-weight: 600 !important;
+        }
+        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[kind="primary"]:hover,
+        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[data-testid="stBaseButton-primary"]:hover {
+            background-color: #E4E4E7 !important;
+            color: #09090B !important;
+        }
+
+        /* Restore crisp action buttons inside Sidebar Data Source expander */
+        section[data-testid="stSidebar"] [data-testid="stExpander"] {
+            background: #FFFFFF !important;
+            border: 1px solid var(--border) !important;
+            border-radius: var(--radius) !important;
+            margin-top: 12px !important;
+        }
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[kind="primary"],
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-primary"] {
+            justify-content: center !important;
+            text-align: center !important;
+            background-color: #18181B !important;
+            border: 1px solid #18181B !important;
+            color: #FAFAFA !important;
+            font-weight: 500 !important;
+            font-size: 12.5px !important;
+        }
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[kind="primary"]:hover,
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-primary"]:hover {
+            background-color: #27272A !important;
+            border-color: #27272A !important;
+            color: #FAFAFA !important;
+        }
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[kind="secondary"],
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-secondary"] {
+            justify-content: center !important;
+            text-align: center !important;
+            background-color: #FFFFFF !important;
+            border: 1px solid #E4E4E7 !important;
+            color: #18181B !important;
+            font-weight: 500 !important;
+            font-size: 12.5px !important;
+        }
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[kind="secondary"]:hover,
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-secondary"]:hover {
+            background-color: #F4F4F5 !important;
+            border-color: #D4D4D8 !important;
+        }
+        .sidebar-nav-group {
+            font-size: 10.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #A1A1AA;
+            margin: 12px 0 4px 6px;
+        }
+        .sidebar-nav-group:first-of-type {
+            margin-top: 2px;
+        }
+
         /* Clean dataframe frame */
         div[data-testid="stDataFrame"] {
             border: 1px solid var(--border);
@@ -560,18 +645,18 @@ def style_plotly(fig: go.Figure, height: int = 380, show_legend: bool = True) ->
     fig.update_layout(
         template="plotly_white",
         font={"family": "Inter, -apple-system, sans-serif", "size": 12, "color": ZINC_700},
-        title={"font": {"size": 14, "color": ZINC_950}, "x": 0.0, "xanchor": "left"},
+        title={"font": {"size": 14, "color": ZINC_950}, "x": 0.0, "xanchor": "left", "y": 0.97},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="#FFFFFF",
         height=height,
-        margin={"l": 16, "r": 16, "t": 44, "b": 24},
+        margin={"l": 16, "r": 16, "t": 62 if show_legend else 46, "b": 28},
         showlegend=show_legend,
         legend={
             "orientation": "h",
             "yanchor": "bottom",
             "y": 1.01,
-            "xanchor": "right",
-            "x": 1.0,
+            "xanchor": "left",
+            "x": 0.0,
             "font": {"size": 11, "color": ZINC_500},
             "title_text": "",
         },
@@ -701,8 +786,47 @@ def execute_full_pipeline(raw_df: pd.DataFrame, source_label: str) -> None:
 # Apply design system CSS
 inject_design_system()
 
-# --- Sidebar: Data Input ---
+# Auto-load default 5,000 synthetic logs on initial launch (unless user clicked Clear Data)
+if not st.session_state.get("data_loaded") and not st.session_state.get("manually_cleared", False):
+    with st.spinner("Initializing default 5,000 synthetic logs & training ML models..."):
+        default_df = generate_synthetic_logs(num_logs=5000, num_users=200, anomaly_ratio=0.09, seed=42)
+        execute_full_pipeline(
+            default_df,
+            source_label="Synthetic (5,000 rows · 200 users)",
+        )
+
+NAV_GROUPS: List[Tuple[str, List[Tuple[str, str]]]] = [
+    (
+        "Overview & Logs",
+        [
+            ("raw_logs", "Raw Logs"),
+            ("user_summary", "User Activity Summary"),
+            ("eda", "EDA"),
+        ],
+    ),
+    (
+        "Detection Layers",
+        [
+            ("rule_flags", "Rule-Based Flags"),
+            ("ml_anomalies", "ML Anomalies"),
+        ],
+    ),
+    (
+        "Analytics & Risk",
+        [
+            ("charts", "Charts"),
+            ("model_comparison", "Model Comparison"),
+            ("risk_ranking", "Intelligent Risk Ranking"),
+        ],
+    ),
+]
+
+if "active_page" not in st.session_state:
+    st.session_state["active_page"] = "raw_logs"
+
+# --- Sidebar: Brand, Navigation Menu, Data Source Expander ---
 uploader_key = st.session_state.get("uploader_key", 0)
+data_is_loaded = bool(st.session_state.get("data_loaded"))
 
 with st.sidebar:
     st.markdown(
@@ -710,103 +834,115 @@ with st.sidebar:
         f'<div class="sidebar-brand-icon">{ICONS["shield"]}</div>'
         f'<div><div class="sidebar-brand-title">Insider Threat ML</div>'
         f'<div class="sidebar-brand-sub">Dual-Layer Security Console</div></div>'
-        f'</div>'
-        f'<div class="sidebar-section-label">Data Source</div>',
+        f'</div>',
         unsafe_allow_html=True,
     )
 
-    input_mode = st.radio(
-        "Select Data Source",
-        options=["Generate Synthetic Logs", "Upload CSV", "Upload Wazuh JSON"],
-        index=0,
-        label_visibility="collapsed",
-    )
-
-    if input_mode == "Generate Synthetic Logs":
-        num_logs = st.slider(
-            "Synthetic Log Volume",
-            min_value=1000,
-            max_value=10000,
-            value=5000,
-            step=500,
-            help="Generates logs across 200 users with ~9% injected insider-threat anomalies.",
-        )
-        seed = st.number_input("Random Seed", min_value=1, max_value=9999, value=42, step=1)
-        st.caption("Cohort: 200 users · ~9% injected anomalies")
-
-        if st.button("Generate & Run Pipeline", type="primary", **STRETCH_KW):
-            with st.spinner("Generating logs & running ML pipeline..."):
-                synth_df = generate_synthetic_logs(
-                    num_logs=num_logs,
-                    num_users=200,
-                    anomaly_ratio=0.09,
-                    seed=int(seed),
-                )
-                execute_full_pipeline(
-                    synth_df,
-                    source_label=f"Synthetic ({num_logs:,} rows · 200 users)",
-                )
-            st.rerun()
-
-    elif input_mode == "Upload CSV":
-        st.caption("Requires 11 standard schema columns.")
-        uploaded_csv = st.file_uploader(
-            "Upload Log CSV",
-            type=["csv"],
-            key=f"csv_uploader_{uploader_key}",
-        )
-        if uploaded_csv is not None:
-            if st.button("Analyze Uploaded CSV", type="primary", **STRETCH_KW):
-                try:
-                    with st.spinner("Validating CSV & running pipeline..."):
-                        raw_csv = load_csv_logs(uploaded_csv)
-                        execute_full_pipeline(raw_csv, source_label=f"CSV · {uploaded_csv.name}")
-                    st.rerun()
-                except Exception as exc:
-                    st.error(f"CSV Error: {exc}")
-
-        if os.path.exists(SAMPLE_CSV_PATH):
-            if st.button("Load Bundled Sample CSV", **STRETCH_KW):
-                with st.spinner("Loading sample CSV..."):
-                    raw_sample = load_csv_logs(SAMPLE_CSV_PATH)
-                    execute_full_pipeline(raw_sample, source_label="Sample CSV (65 rows)")
-                st.rerun()
-
-    else:  # Upload Wazuh JSON
-        st.caption("Parses Wazuh JSON/NDJSON into the 11-column schema without installing Wazuh.")
-        uploaded_json = st.file_uploader(
-            "Upload Wazuh JSON / NDJSON",
-            type=["json", "jsonl", "log"],
-            key=f"wazuh_uploader_{uploader_key}",
-        )
-        if uploaded_json is not None:
-            if st.button("Parse & Analyze Wazuh JSON", type="primary", **STRETCH_KW):
-                try:
-                    with st.spinner("Parsing Wazuh alerts & running pipeline..."):
-                        wazuh_df = parse_wazuh_json(uploaded_json)
-                        execute_full_pipeline(wazuh_df, source_label=f"Wazuh · {uploaded_json.name}")
-                    st.rerun()
-                except Exception as exc:
-                    st.error(f"Wazuh JSON Error: {exc}")
-
-        if os.path.exists(WAZUH_SAMPLE_PATH):
+    for group_label, items in NAV_GROUPS:
+        st.markdown(f'<div class="sidebar-nav-group">{html.escape(group_label)}</div>', unsafe_allow_html=True)
+        for page_id, page_label in items:
+            is_active = st.session_state["active_page"] == page_id
             if st.button(
-                "Load Sample Wazuh JSON",
-                type="primary" if uploaded_json is None else "secondary",
+                page_label,
+                key=f"nav_{page_id}",
+                type="primary" if is_active else "secondary",
                 **STRETCH_KW,
             ):
-                with st.spinner("Parsing wazuh_sample.json..."):
-                    wazuh_demo = parse_wazuh_json(WAZUH_SAMPLE_PATH)
-                    execute_full_pipeline(wazuh_demo, source_label="Wazuh Sample (150 alerts)")
+                st.session_state["active_page"] = page_id
                 st.rerun()
 
-    st.markdown('<div style="margin-top:12px;"></div>', unsafe_allow_html=True)
-    if st.button("Clear Data", **STRETCH_KW):
-        for key in ["df", "user_summary", "ml_report", "source_label", "data_loaded"]:
-            st.session_state.pop(key, None)
-        st.session_state["manually_cleared"] = True
-        st.session_state["uploader_key"] = uploader_key + 1
-        st.rerun()
+    with st.expander("Data Source & Generator", expanded=not data_is_loaded):
+        input_mode = st.radio(
+            "Select Data Source",
+            options=["Generate Synthetic Logs", "Upload CSV", "Upload Wazuh JSON"],
+            index=0,
+            label_visibility="collapsed",
+        )
+
+        if input_mode == "Generate Synthetic Logs":
+            num_logs = st.slider(
+                "Synthetic Log Volume",
+                min_value=1000,
+                max_value=10000,
+                value=5000,
+                step=500,
+                help="Generates logs across 200 users with ~9% injected insider-threat anomalies.",
+            )
+            seed = st.number_input("Random Seed", min_value=1, max_value=9999, value=42, step=1)
+            st.caption("Cohort: 200 users · ~9% injected anomalies")
+
+            if st.button("Generate & Run Pipeline", type="primary", **STRETCH_KW):
+                with st.spinner("Generating logs & running ML pipeline..."):
+                    synth_df = generate_synthetic_logs(
+                        num_logs=num_logs,
+                        num_users=200,
+                        anomaly_ratio=0.09,
+                        seed=int(seed),
+                    )
+                    execute_full_pipeline(
+                        synth_df,
+                        source_label=f"Synthetic ({num_logs:,} rows · 200 users)",
+                    )
+                st.rerun()
+
+        elif input_mode == "Upload CSV":
+            st.caption("Requires 11 standard schema columns.")
+            uploaded_csv = st.file_uploader(
+                "Upload Log CSV",
+                type=["csv"],
+                key=f"csv_uploader_{uploader_key}",
+            )
+            if uploaded_csv is not None:
+                if st.button("Analyze Uploaded CSV", type="primary", **STRETCH_KW):
+                    try:
+                        with st.spinner("Validating CSV & running pipeline..."):
+                            raw_csv = load_csv_logs(uploaded_csv)
+                            execute_full_pipeline(raw_csv, source_label=f"CSV · {uploaded_csv.name}")
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(f"CSV Error: {exc}")
+
+            if os.path.exists(SAMPLE_CSV_PATH):
+                if st.button("Load Bundled Sample CSV", **STRETCH_KW):
+                    with st.spinner("Loading sample CSV..."):
+                        raw_sample = load_csv_logs(SAMPLE_CSV_PATH)
+                        execute_full_pipeline(raw_sample, source_label="Sample CSV (65 rows)")
+                    st.rerun()
+
+        else:  # Upload Wazuh JSON
+            st.caption("Parses Wazuh JSON/NDJSON into the 11-column schema without installing Wazuh.")
+            uploaded_json = st.file_uploader(
+                "Upload Wazuh JSON / NDJSON",
+                type=["json", "jsonl", "log"],
+                key=f"wazuh_uploader_{uploader_key}",
+            )
+            if uploaded_json is not None:
+                if st.button("Parse & Analyze Wazuh JSON", type="primary", **STRETCH_KW):
+                    try:
+                        with st.spinner("Parsing Wazuh alerts & running pipeline..."):
+                            wazuh_df = parse_wazuh_json(uploaded_json)
+                            execute_full_pipeline(wazuh_df, source_label=f"Wazuh · {uploaded_json.name}")
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(f"Wazuh JSON Error: {exc}")
+
+            if os.path.exists(WAZUH_SAMPLE_PATH):
+                if st.button(
+                    "Load Sample Wazuh JSON",
+                    type="primary" if uploaded_json is None else "secondary",
+                    **STRETCH_KW,
+                ):
+                    with st.spinner("Parsing wazuh_sample.json..."):
+                        wazuh_demo = parse_wazuh_json(WAZUH_SAMPLE_PATH)
+                        execute_full_pipeline(wazuh_demo, source_label="Wazuh Sample (150 alerts)")
+                    st.rerun()
+
+        if st.button("Clear Data", **STRETCH_KW):
+            for key in ["df", "user_summary", "ml_report", "source_label", "data_loaded"]:
+                st.session_state.pop(key, None)
+            st.session_state["manually_cleared"] = True
+            st.session_state["uploader_key"] = uploader_key + 1
+            st.rerun()
 
     if st.session_state.get("data_loaded"):
         meta_sb = st.session_state["ml_report"]["metadata"]
@@ -822,25 +958,12 @@ with st.sidebar:
             unsafe_allow_html=True,
         )
 
-# Auto-load default 5,000 synthetic logs on initial launch (unless user clicked Clear Data)
-if not st.session_state.get("data_loaded") and not st.session_state.get("manually_cleared", False):
-    with st.spinner("Initializing default 5,000 synthetic logs & training ML models..."):
-        default_df = generate_synthetic_logs(num_logs=5000, num_users=200, anomaly_ratio=0.09, seed=42)
-        execute_full_pipeline(
-            default_df,
-            source_label="Synthetic (5,000 rows · 200 users)",
-        )
-
 if not st.session_state.get("data_loaded"):
     st.markdown(
-        """
-        <div class="page-header">
-            <div>
-                <h1 class="page-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>
-                <p class="page-subtitle">No active dataset loaded. Choose Synthetic Logs, CSV Upload, or Wazuh JSON in the sidebar.</p>
-            </div>
-        </div>
-        """,
+        '<div class="page-header">'
+        '<div><h1 class="page-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>'
+        '<p class="page-subtitle">No active dataset loaded. Open Data Source &amp; Generator in the sidebar to load data.</p></div>'
+        '</div>',
         unsafe_allow_html=True,
     )
     st.stop()
@@ -879,7 +1002,7 @@ render_kpi_grid(
         {
             "label": "Total Users",
             "value": f"{total_users:,}",
-            "sub": f"{int((user_summary['critical_events'] > 0).sum())} with critical alerts",
+            "sub": f"{int((user_summary['critical_events'] > 0).sum())} critical users",
             "icon": "users",
         },
         {
@@ -891,49 +1014,37 @@ render_kpi_grid(
         {
             "label": "Rule Flags",
             "value": f"{rule_flags_count:,}",
-            "sub": f"{(rule_flags_count / max(total_logs, 1)) * 100:.1f}% Layer 1 hit rate",
+            "sub": f"{(rule_flags_count / max(total_logs, 1)) * 100:.1f}% of logs",
             "icon": "flag",
             "tone": "warn",
         },
         {
             "label": "ML Anomalies",
             "value": f"{ml_anomalies_count:,}",
-            "sub": f"{(ml_anomalies_count / max(total_logs, 1)) * 100:.1f}% Layer 2 anomaly rate",
+            "sub": f"{(ml_anomalies_count / max(total_logs, 1)) * 100:.1f}% of logs",
             "icon": "cpu",
         },
         {
             "label": "Critical Risk",
             "value": f"{critical_risk_count:,}",
-            "sub": "Risk score 81–100",
+            "sub": "Score 81–100",
             "icon": "alert",
             "tone": "danger",
         },
         {
             "label": "Best Algorithm",
             "value": best_algorithm,
-            "sub": f"F1 {metadata['best_f1']:.3f} · AUC {metadata['best_roc_auc']:.3f}",
+            "sub": f"F1 {metadata['best_f1']:.2f} · AUC {metadata['best_roc_auc']:.2f}",
             "icon": "award",
             "tone": "algo",
         },
     ]
 )
 
-# --- 8 Dashboard Tabs ---
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs(
-    [
-        "1. Raw Logs",
-        "2. User Activity Summary",
-        "3. Rule-Based Flags",
-        "4. ML Anomalies",
-        "5. Charts",
-        "6. EDA",
-        "7. Model Comparison",
-        "8. Intelligent Risk Ranking",
-    ]
-)
+active_page = st.session_state.get("active_page", "raw_logs")
 
-# ==================== TAB 1: RAW LOGS ====================
-with tab1:
+# ==================== VIEW 1: RAW LOGS ====================
+if active_page == "raw_logs":
     render_panel_header(
         "Raw Security Logs",
         "Standardized 11-column log feed enriched with Intelligent Risk Score and Risk Level.",
@@ -980,8 +1091,8 @@ with tab1:
             **STRETCH_KW,
         )
 
-# ==================== TAB 2: USER ACTIVITY SUMMARY ====================
-with tab2:
+# ==================== VIEW 2: USER ACTIVITY SUMMARY ====================
+elif active_page == "user_summary":
     render_panel_header(
         "User Activity Summary",
         "Per-user behavioral aggregates sorted by peak risk score and critical event count.",
@@ -998,8 +1109,8 @@ with tab2:
     st.dataframe(summary_view, **STRETCH_KW, hide_index=True, height=460)
     st.caption(f"Displaying {len(summary_view):,} of {len(user_summary):,} tracked accounts")
 
-# ==================== TAB 3: RULE-BASED FLAGS ====================
-with tab3:
+# ==================== VIEW 3: RULE-BASED FLAGS ====================
+elif active_page == "rule_flags":
     render_panel_header(
         "Layer 1: Rule-Based Detection",
         "Deterministic policy thresholds evaluated per event before ML scoring.",
@@ -1060,8 +1171,8 @@ with tab3:
     else:
         st.info("No logs triggered Layer 1 rule thresholds.")
 
-# ==================== TAB 4: ML ANOMALIES ====================
-with tab4:
+# ==================== VIEW 4: ML ANOMALIES ====================
+elif active_page == "ml_anomalies":
     render_panel_header(
         "Layer 2: Machine Learning Anomaly Detection",
         "Unsupervised & boundary anomaly models calibrated with SMOTE on the 70% training split.",
@@ -1110,8 +1221,8 @@ with tab4:
     else:
         st.info("No anomalies flagged by the selected ML model.")
 
-# ==================== TAB 5: CHARTS ====================
-with tab5:
+# ==================== VIEW 5: CHARTS ====================
+elif active_page == "charts":
     render_panel_header(
         "Risk Score & Behavioral Charts",
         "Distribution of 0–100 Intelligent Risk Scores and interactive feature-space scatter analysis.",
@@ -1199,8 +1310,8 @@ with tab5:
     fig_scatter.update_xaxes(showgrid=True, gridcolor="#F4F4F5")
     st.plotly_chart(fig_scatter, **STRETCH_KW)
 
-# ==================== TAB 6: EDA ====================
-with tab6:
+# ==================== VIEW 6: EDA ====================
+elif active_page == "eda":
     render_panel_header(
         "Exploratory Data Analysis (EDA)",
         "Schema integrity, missingness audit, summary statistics, and SMOTE class balancing.",
@@ -1268,8 +1379,8 @@ with tab6:
     fig_bal = style_plotly(fig_bal, height=340, show_legend=True)
     st.plotly_chart(fig_bal, **STRETCH_KW)
 
-# ==================== TAB 7: MODEL COMPARISON ====================
-with tab7:
+# ==================== VIEW 7: MODEL COMPARISON ====================
+elif active_page == "model_comparison":
     render_panel_header(
         "Model Comparison & Selection",
         "Evaluated strictly on the untouched 30% test split. Best model auto-selected by F1 & ROC-AUC.",
@@ -1321,8 +1432,8 @@ with tab7:
         fig_cm = render_confusion_matrix_figure(cm, selected_cm_algo)
         st.plotly_chart(fig_cm, **STRETCH_KW)
 
-# ==================== TAB 8: INTELLIGENT RISK RANKING ====================
-with tab8:
+# ==================== VIEW 8: INTELLIGENT RISK RANKING ====================
+elif active_page == "risk_ranking":
     render_panel_header(
         "Intelligent Risk Ranking",
         "Unified 0–100 threat prioritization combining Layer 1 rules, Layer 2 ML anomalies, and normalized metrics.",
