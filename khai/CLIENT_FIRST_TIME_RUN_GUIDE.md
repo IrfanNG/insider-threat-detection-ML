@@ -1,168 +1,78 @@
-# Insider Threat Detection System — Phase 1 Run Guide
+# Run Guide — An Intelligent System for Insider Threat Detection Using Machine Learning
 
 **Client:** Khai  
-**Project:** Insider Threat Detection System  
-**Version:** Phase 1 / 40% Prototype
+**Project:** An Intelligent System for Insider Threat Detection Using Machine Learning  
+**Environment:** Ubuntu VM (VirtualBox Port Forwarding: Host `8501` → Guest `8501`)
 
 ---
 
-## 1. Requirement
+## 1. First-Time Setup (Ubuntu VM)
 
-| Item | Required |
-|---|---|
-| Python | Python 3.9 or above |
-| Internet | Needed only for first dependency install |
-| OS | Windows / macOS / Linux |
-| Project folder | `insider-threat-detection` |
-
----
-
-## 2. Open Terminal
-
-Go into project folder:
+Open Terminal in Ubuntu VM and navigate into the project folder:
 
 ```bash
-cd insider-threat-detection
+cd /home/asmarina/Documents/insider-threat-detection/insider-threat-detection
+```
+
+Create virtual environment (only needed once if `venv` does not exist yet):
+
+```bash
+python3 -m venv venv
+```
+
+Activate virtual environment and install dependencies:
+
+```bash
+source venv/bin/activate
+pip install -r requirements.txt
 ```
 
 ---
 
-## 3. Install Dependencies
-
-Run once only:
+## 2. Start the Application
 
 ```bash
-python3 -m pip install -r requirements.txt
-```
-
-If using Windows:
-
-```bash
-python -m pip install -r requirements.txt
+cd /home/asmarina/Documents/insider-threat-detection/insider-threat-detection
+source venv/bin/activate
+python3 -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501
 ```
 
 ---
 
-## 4. Start the System
+## 3. Open from Windows Browser
 
-macOS/Linux:
-
-```bash
-python3 -m streamlit run app.py
-```
-
-Windows:
-
-```bash
-python -m streamlit run app.py
-```
-
----
-
-## 5. Open Dashboard
-
-After running the command, the terminal will show a URL like:
+With VirtualBox Port Forwarding (`Host 8501 → Guest 8501`), open:
 
 ```text
 http://localhost:8501
 ```
 
-Open that link in a browser.
+---
+
+## 4. Quick Demo Walkthrough
+
+1. **Default Launch:** Automatically generates **5,000 synthetic logs** across **200 users** (~9% injected anomalies), runs Layer 1 rules + Layer 2 ML (SMOTE + 3 algorithms), saves artifacts to `artifacts/`, and displays all 6 KPIs and 8 tabs.
+2. **Adjust Synthetic Dataset:** Use the sidebar slider (`1,000–10,000` logs) and click **Generate & Run Analysis**.
+3. **CSV Upload:** Switch sidebar Data Source to **Upload CSV** (must contain the 11 required columns) or click **Load Bundled Sample CSV**.
+4. **Wazuh JSON Demo (No Full Wazuh Needed):** Switch sidebar Data Source to **Upload Wazuh JSON** and upload a Wazuh JSON alert file or click **Load Sample Wazuh JSON** (`wazuh_sample.json`).
 
 ---
 
-## 6. Load Sample Data
+## 5. 8 Dashboard Tabs
 
-| Step | Action |
+| Tab | Contents |
 |---|---|
-| 1 | Open the sidebar |
-| 2 | Click `Load Sample Logs` |
-| 3 | Dashboard will show sample log analysis |
-
-Expected values:
-
-| Metric | Expected |
-|---|---:|
-| Total Users | 16 |
-| Total Log Entries | 65 |
-| Suspicious Activities Flagged | 16 |
+| 1. Raw Logs | Filterable 11-column log table + CSV export |
+| 2. User Activity Summary | Per-user behavioral totals, flags, and risk scores |
+| 3. Rule-Based Flags | Layer 1 rule thresholds, breakdown chart, flagged events |
+| 4. ML Anomalies | Layer 2 best model results, Rule vs ML overlap, anomaly table |
+| 5. Charts | Risk Score Histogram (0–100) + Interactive Behavioral Scatter Plot |
+| 6. EDA | Dataset shape, missing values, stats, class balance (Before/After SMOTE) |
+| 7. Model Comparison | Isolation Forest vs One-Class SVM vs K-Means table + Confusion Matrix |
+| 8. Intelligent Risk Ranking | Risk distribution, Top 100 High-Risk Events, Top 10 Riskiest Users |
 
 ---
 
-## 7. Dashboard Sections
+## 6. Stop the App
 
-| Tab | Purpose |
-|---|---|
-| Raw Logs | Shows imported server/firewall-style logs |
-| User Activity Summary | Shows per-user behavior summary |
-| Suspicious Activity Flags | Shows detected suspicious events |
-| Charts | Shows suspicious activity and failed-login charts |
-
----
-
-## 8. Upload Own CSV
-
-Use the sidebar upload button.
-
-CSV must include these columns:
-
-```text
-timestamp
-user_id
-event_type
-login_status
-file_access_count
-failed_login_count
-session_duration_minutes
-data_transfer_mb
-source_ip
-destination
-log_source
-```
-
----
-
-## 9. Clear Data
-
-Click:
-
-```text
-Clear Data
-```
-
-Expected result:
-
-- Dashboard becomes blank.
-- No data auto-loads.
-- User can upload CSV or click `Load Sample Logs` again.
-
----
-
-## 10. Important Phase 1 Note
-
-```text
-This is a Phase 1 / 40% prototype. It uses rule-based detection only.
-Machine learning anomaly detection is not included yet and will be developed in Phase 2.
-```
-
----
-
-## 11. Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| `streamlit: command not found` | Use `python3 -m streamlit run app.py` |
-| `ModuleNotFoundError` | Run `python3 -m pip install -r requirements.txt` again |
-| App opens blank | Click `Load Sample Logs` |
-| Upload not changing data | Click `Clear Data`, then upload again |
-| Wrong folder error | Make sure terminal is inside `insider-threat-detection` |
-
----
-
-## 12. Stop the App
-
-In terminal:
-
-```bash
-Ctrl + C
-```
+Press `Ctrl + C` in the Ubuntu VM terminal.

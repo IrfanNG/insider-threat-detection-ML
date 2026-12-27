@@ -1,0 +1,4647 @@
+[
+  {
+    "timestamp": "2026-11-20T23:32:00+0800",
+    "rule": {
+      "level": 10,
+      "description": "sshd: multiple authentication failures (brute force)",
+      "id": "5763",
+      "frequency": 8,
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ]
+    },
+    "agent": {
+      "id": "005",
+      "name": "auth-srv-01",
+      "ip": "192.168.1.15"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "10.0.5.86",
+      "dstuser": "USR003",
+      "failed_login_count": 14,
+      "file_access_count": 22,
+      "session_duration_minutes": 65.0,
+      "data_transfer_mb": 46.49,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-27T15:48:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.71",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR024",
+      "failed_login_count": 0,
+      "file_access_count": 4,
+      "session_duration_minutes": 103.7,
+      "data_transfer_mb": 16.09
+    }
+  },
+  {
+    "timestamp": "2026-11-22T08:52:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.183",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR004",
+      "failed_login_count": 0,
+      "file_access_count": 14,
+      "session_duration_minutes": 55.2,
+      "data_transfer_mb": 23.83
+    }
+  },
+  {
+    "timestamp": "2026-11-27T14:47:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "024",
+      "name": "ubuntu-ws-11",
+      "ip": "192.168.1.32"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.152",
+      "dstuser": "USR012",
+      "failed_login_count": 0,
+      "file_access_count": 11,
+      "session_duration_minutes": 58.5,
+      "data_transfer_mb": 39.69,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-26T17:19:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "023",
+      "name": "ubuntu-ws-12",
+      "ip": "192.168.1.103"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.128",
+      "dstuser": "USR023",
+      "failed_login_count": 1,
+      "file_access_count": 4,
+      "session_duration_minutes": 52.9,
+      "data_transfer_mb": 27.19,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-28T09:27:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.111",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR016",
+      "failed_login_count": 0,
+      "file_access_count": 20,
+      "session_duration_minutes": 61.0,
+      "data_transfer_mb": 33.1
+    }
+  },
+  {
+    "timestamp": "2026-11-23T16:51:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "019",
+      "name": "ubuntu-ws-08",
+      "ip": "192.168.1.43"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.22",
+      "dstuser": "USR016",
+      "failed_login_count": 0,
+      "file_access_count": 21,
+      "session_duration_minutes": 55.8,
+      "data_transfer_mb": 8.12,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-28T09:40:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.182",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR008",
+      "failed_login_count": 0,
+      "file_access_count": 19,
+      "session_duration_minutes": 115.7,
+      "data_transfer_mb": 62.78
+    }
+  },
+  {
+    "timestamp": "2026-11-23T22:42:00+0800",
+    "rule": {
+      "level": 10,
+      "description": "FIM alert: bulk sensitive file access detected",
+      "id": "100205",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "004",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/restricted-data/payroll_db",
+      "files_accessed": 140
+    },
+    "data": {
+      "srcip": "10.0.5.92",
+      "dstuser": "USR012",
+      "failed_login_count": 5,
+      "session_duration_minutes": 231.7,
+      "data_transfer_mb": 272.93
+    }
+  },
+  {
+    "timestamp": "2026-11-21T11:18:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.12",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR013",
+      "failed_login_count": 0,
+      "file_access_count": 4,
+      "session_duration_minutes": 22.7,
+      "bytes_out": 56111706
+    }
+  },
+  {
+    "timestamp": "2026-11-27T16:59:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.102",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR015",
+      "failed_login_count": 0,
+      "file_access_count": 10,
+      "session_duration_minutes": 61.2,
+      "data_transfer_mb": 36.71
+    }
+  },
+  {
+    "timestamp": "2026-11-27T15:51:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.152",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR017",
+      "failed_login_count": 0,
+      "file_access_count": 25,
+      "session_duration_minutes": 138.9,
+      "data_transfer_mb": 55.73
+    }
+  },
+  {
+    "timestamp": "2026-11-22T09:28:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.125",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR011",
+      "failed_login_count": 0,
+      "file_access_count": 8,
+      "session_duration_minutes": 92.2,
+      "bytes_out": 53827797
+    }
+  },
+  {
+    "timestamp": "2026-11-16T18:17:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.104",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR016",
+      "failed_login_count": 0,
+      "file_access_count": 7,
+      "session_duration_minutes": 53.4,
+      "data_transfer_mb": 57.12
+    }
+  },
+  {
+    "timestamp": "2026-11-22T08:05:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "015",
+      "name": "ubuntu-ws-19",
+      "ip": "192.168.1.149"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.31",
+      "dstuser": "USR005",
+      "failed_login_count": 0,
+      "file_access_count": 9,
+      "session_duration_minutes": 26.5,
+      "data_transfer_mb": 3.92,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-19T18:48:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.49",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR018",
+      "failed_login_count": 0,
+      "file_access_count": 3,
+      "session_duration_minutes": 36.6,
+      "bytes_out": 38869243
+    }
+  },
+  {
+    "timestamp": "2026-11-26T02:34:00+0800",
+    "rule": {
+      "level": 12,
+      "description": "Firewall alert: abnormally high outbound data transfer",
+      "id": "100102",
+      "groups": [
+        "firewall",
+        "exfiltration",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "10.0.5.70",
+      "dstip": "suspicious-domain.com",
+      "dstuser": "USR019",
+      "failed_login_count": 1,
+      "file_access_count": 83,
+      "session_duration_minutes": 241.4,
+      "bytes_out": 548229961
+    }
+  },
+  {
+    "timestamp": "2026-11-21T18:10:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "019",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 14
+    },
+    "data": {
+      "srcip": "192.168.1.139",
+      "dstuser": "USR003",
+      "failed_login_count": 0,
+      "session_duration_minutes": 65.3,
+      "data_transfer_mb": 45.4
+    }
+  },
+  {
+    "timestamp": "2026-11-27T11:24:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "004",
+      "name": "ubuntu-ws-13",
+      "ip": "192.168.1.28"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.23",
+      "dstuser": "USR017",
+      "failed_login_count": 0,
+      "file_access_count": 22,
+      "session_duration_minutes": 48.6,
+      "data_transfer_mb": 35.09,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-15T16:30:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.184",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR001",
+      "failed_login_count": 0,
+      "file_access_count": 12,
+      "session_duration_minutes": 48.3,
+      "bytes_out": 57952310
+    }
+  },
+  {
+    "timestamp": "2026-11-22T17:39:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "005",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 23
+    },
+    "data": {
+      "srcip": "192.168.1.143",
+      "dstuser": "USR016",
+      "failed_login_count": 0,
+      "session_duration_minutes": 42.8,
+      "data_transfer_mb": 36.17
+    }
+  },
+  {
+    "timestamp": "2026-11-24T11:43:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "018",
+      "name": "ubuntu-ws-13",
+      "ip": "192.168.1.18"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.60",
+      "dstuser": "USR015",
+      "failed_login_count": 0,
+      "file_access_count": 3,
+      "session_duration_minutes": 76.6,
+      "data_transfer_mb": 42.03,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-22T18:12:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.192",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR002",
+      "failed_login_count": 0,
+      "file_access_count": 25,
+      "session_duration_minutes": 135.3,
+      "data_transfer_mb": 17.1
+    }
+  },
+  {
+    "timestamp": "2026-11-18T16:57:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "006",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 26
+    },
+    "data": {
+      "srcip": "192.168.1.57",
+      "dstuser": "USR017",
+      "failed_login_count": 0,
+      "session_duration_minutes": 62.9,
+      "data_transfer_mb": 26.27
+    }
+  },
+  {
+    "timestamp": "2026-11-28T01:24:00+0800",
+    "rule": {
+      "level": 10,
+      "description": "FIM alert: bulk sensitive file access detected",
+      "id": "100205",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "004",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/restricted-data/payroll_db",
+      "files_accessed": 93
+    },
+    "data": {
+      "srcip": "10.0.5.54",
+      "dstuser": "USR019",
+      "failed_login_count": 2,
+      "session_duration_minutes": 162.2,
+      "data_transfer_mb": 214.54
+    }
+  },
+  {
+    "timestamp": "2026-11-28T14:18:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.55",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR025",
+      "failed_login_count": 0,
+      "file_access_count": 14,
+      "session_duration_minutes": 92.3,
+      "data_transfer_mb": 34.45
+    }
+  },
+  {
+    "timestamp": "2026-11-27T16:50:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.34",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR017",
+      "failed_login_count": 0,
+      "file_access_count": 9,
+      "session_duration_minutes": 29.7,
+      "bytes_out": 60242854
+    }
+  },
+  {
+    "timestamp": "2026-11-25T13:26:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 16
+    },
+    "data": {
+      "srcip": "192.168.1.50",
+      "dstuser": "USR015",
+      "failed_login_count": 0,
+      "session_duration_minutes": 58.7,
+      "data_transfer_mb": 39.36
+    }
+  },
+  {
+    "timestamp": "2026-11-18T09:39:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.152",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR018",
+      "failed_login_count": 0,
+      "file_access_count": 21,
+      "session_duration_minutes": 72.1,
+      "bytes_out": 38106222
+    }
+  },
+  {
+    "timestamp": "2026-11-19T18:35:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "004",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 30
+    },
+    "data": {
+      "srcip": "192.168.1.77",
+      "dstuser": "USR019",
+      "failed_login_count": 0,
+      "session_duration_minutes": 30.6,
+      "data_transfer_mb": 26.8
+    }
+  },
+  {
+    "timestamp": "2026-11-25T08:48:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.194",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR004",
+      "failed_login_count": 0,
+      "file_access_count": 8,
+      "session_duration_minutes": 64.9,
+      "bytes_out": 11374534
+    }
+  },
+  {
+    "timestamp": "2026-11-19T17:53:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "010",
+      "name": "ubuntu-ws-11",
+      "ip": "192.168.1.51"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.76",
+      "dstuser": "USR011",
+      "failed_login_count": 0,
+      "file_access_count": 4,
+      "session_duration_minutes": 16.3,
+      "data_transfer_mb": 39.26,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-21T01:03:00+0800",
+    "rule": {
+      "level": 10,
+      "description": "sshd: multiple authentication failures (brute force)",
+      "id": "5763",
+      "frequency": 8,
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ]
+    },
+    "agent": {
+      "id": "005",
+      "name": "auth-srv-01",
+      "ip": "192.168.1.15"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "10.0.5.12",
+      "dstuser": "USR012",
+      "failed_login_count": 9,
+      "file_access_count": 8,
+      "session_duration_minutes": 33.9,
+      "data_transfer_mb": 45.86,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-20T15:38:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "013",
+      "name": "ubuntu-ws-11",
+      "ip": "192.168.1.165"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.65",
+      "dstuser": "USR012",
+      "failed_login_count": 1,
+      "file_access_count": 15,
+      "session_duration_minutes": 108.0,
+      "data_transfer_mb": 39.77,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-20T16:43:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.109",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR022",
+      "failed_login_count": 0,
+      "file_access_count": 12,
+      "session_duration_minutes": 90.5,
+      "bytes_out": 25792332
+    }
+  },
+  {
+    "timestamp": "2026-11-26T14:56:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "010",
+      "name": "ubuntu-ws-23",
+      "ip": "192.168.1.94"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.84",
+      "dstuser": "USR024",
+      "failed_login_count": 0,
+      "file_access_count": 11,
+      "session_duration_minutes": 87.9,
+      "data_transfer_mb": 15.71,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-23T13:12:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "024",
+      "name": "ubuntu-ws-04",
+      "ip": "192.168.1.51"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.168",
+      "dstuser": "USR001",
+      "failed_login_count": 0,
+      "file_access_count": 5,
+      "session_duration_minutes": 18.5,
+      "data_transfer_mb": 24.47,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-25T18:19:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "014",
+      "name": "ubuntu-ws-19",
+      "ip": "192.168.1.42"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.101",
+      "dstuser": "USR020",
+      "failed_login_count": 1,
+      "file_access_count": 14,
+      "session_duration_minutes": 50.8,
+      "data_transfer_mb": 35.39,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-18T10:11:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "022",
+      "name": "ubuntu-ws-23",
+      "ip": "192.168.1.148"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.185",
+      "dstuser": "USR022",
+      "failed_login_count": 1,
+      "file_access_count": 10,
+      "session_duration_minutes": 89.7,
+      "data_transfer_mb": 11.81,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-19T16:30:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.77",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR001",
+      "failed_login_count": 0,
+      "file_access_count": 14,
+      "session_duration_minutes": 46.6,
+      "data_transfer_mb": 44.47
+    }
+  },
+  {
+    "timestamp": "2026-11-28T02:35:00+0800",
+    "rule": {
+      "level": 10,
+      "description": "sshd: multiple authentication failures (brute force)",
+      "id": "5763",
+      "frequency": 9,
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ]
+    },
+    "agent": {
+      "id": "005",
+      "name": "auth-srv-01",
+      "ip": "192.168.1.15"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "10.0.5.53",
+      "dstuser": "USR003",
+      "failed_login_count": 13,
+      "file_access_count": 15,
+      "session_duration_minutes": 30.3,
+      "data_transfer_mb": 61.24,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-18T15:03:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "022",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 21
+    },
+    "data": {
+      "srcip": "192.168.1.48",
+      "dstuser": "USR021",
+      "failed_login_count": 0,
+      "session_duration_minutes": 122.0,
+      "data_transfer_mb": 50.3
+    }
+  },
+  {
+    "timestamp": "2026-11-26T13:50:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "018",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 31
+    },
+    "data": {
+      "srcip": "192.168.1.80",
+      "dstuser": "USR013",
+      "failed_login_count": 0,
+      "session_duration_minutes": 57.8,
+      "data_transfer_mb": 15.05
+    }
+  },
+  {
+    "timestamp": "2026-11-22T18:29:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.182",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR012",
+      "failed_login_count": 0,
+      "file_access_count": 22,
+      "session_duration_minutes": 67.5,
+      "data_transfer_mb": 18.71
+    }
+  },
+  {
+    "timestamp": "2026-11-17T15:57:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "012",
+      "name": "ubuntu-ws-17",
+      "ip": "192.168.1.189"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.114",
+      "dstuser": "USR014",
+      "failed_login_count": 0,
+      "file_access_count": 22,
+      "session_duration_minutes": 31.4,
+      "data_transfer_mb": 14.86,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-26T12:08:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "ubuntu-ws-18",
+      "ip": "192.168.1.65"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.188",
+      "dstuser": "USR018",
+      "failed_login_count": 0,
+      "file_access_count": 20,
+      "session_duration_minutes": 19.2,
+      "data_transfer_mb": 18.91,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-23T18:42:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "017",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 8
+    },
+    "data": {
+      "srcip": "192.168.1.31",
+      "dstuser": "USR018",
+      "failed_login_count": 0,
+      "session_duration_minutes": 35.6,
+      "data_transfer_mb": 24.46
+    }
+  },
+  {
+    "timestamp": "2026-11-19T12:02:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "006",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 14
+    },
+    "data": {
+      "srcip": "192.168.1.85",
+      "dstuser": "USR018",
+      "failed_login_count": 0,
+      "session_duration_minutes": 79.5,
+      "data_transfer_mb": 22.86
+    }
+  },
+  {
+    "timestamp": "2026-11-18T01:54:00+0800",
+    "rule": {
+      "level": 11,
+      "description": "VPN anomaly: extended after-hours session with large transfer",
+      "id": "100310",
+      "groups": [
+        "vpn",
+        "exfiltration"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.64",
+      "destination": "restricted-data-hub.com",
+      "dstuser": "USR019",
+      "failed_login_count": 4,
+      "file_access_count": 101,
+      "session_duration_minutes": 451.3,
+      "data_transfer_mb": 319.65
+    }
+  },
+  {
+    "timestamp": "2026-11-17T16:01:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "011",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 22
+    },
+    "data": {
+      "srcip": "192.168.1.47",
+      "dstuser": "USR018",
+      "failed_login_count": 0,
+      "session_duration_minutes": 38.0,
+      "data_transfer_mb": 49.36
+    }
+  },
+  {
+    "timestamp": "2026-11-25T18:49:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "012",
+      "name": "ubuntu-ws-03",
+      "ip": "192.168.1.104"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.87",
+      "dstuser": "USR017",
+      "failed_login_count": 0,
+      "file_access_count": 19,
+      "session_duration_minutes": 29.7,
+      "data_transfer_mb": 28.23,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-16T13:31:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "024",
+      "name": "ubuntu-ws-03",
+      "ip": "192.168.1.107"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.77",
+      "dstuser": "USR005",
+      "failed_login_count": 0,
+      "file_access_count": 22,
+      "session_duration_minutes": 26.2,
+      "data_transfer_mb": 22.4,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-16T16:33:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "012",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 26
+    },
+    "data": {
+      "srcip": "192.168.1.126",
+      "dstuser": "USR016",
+      "failed_login_count": 0,
+      "session_duration_minutes": 120.9,
+      "data_transfer_mb": 22.26
+    }
+  },
+  {
+    "timestamp": "2026-11-27T09:51:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.89",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR003",
+      "failed_login_count": 0,
+      "file_access_count": 12,
+      "session_duration_minutes": 120.4,
+      "data_transfer_mb": 22.43
+    }
+  },
+  {
+    "timestamp": "2026-11-21T16:35:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.92",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR011",
+      "failed_login_count": 0,
+      "file_access_count": 24,
+      "session_duration_minutes": 82.9,
+      "bytes_out": 28488566
+    }
+  },
+  {
+    "timestamp": "2026-11-18T15:14:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.99",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR006",
+      "failed_login_count": 0,
+      "file_access_count": 16,
+      "session_duration_minutes": 80.7,
+      "bytes_out": 39261285
+    }
+  },
+  {
+    "timestamp": "2026-11-17T22:47:00+0800",
+    "rule": {
+      "level": 12,
+      "description": "Firewall alert: abnormally high outbound data transfer",
+      "id": "100102",
+      "groups": [
+        "firewall",
+        "exfiltration",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "10.0.5.65",
+      "dstip": "unknown-upload.net",
+      "dstuser": "USR007",
+      "failed_login_count": 2,
+      "file_access_count": 52,
+      "session_duration_minutes": 158.0,
+      "bytes_out": 759911483
+    }
+  },
+  {
+    "timestamp": "2026-11-19T10:34:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.69",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR015",
+      "failed_login_count": 0,
+      "file_access_count": 13,
+      "session_duration_minutes": 92.6,
+      "bytes_out": 37613990
+    }
+  },
+  {
+    "timestamp": "2026-11-19T12:36:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.172",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR004",
+      "failed_login_count": 0,
+      "file_access_count": 16,
+      "session_duration_minutes": 77.9,
+      "data_transfer_mb": 40.24
+    }
+  },
+  {
+    "timestamp": "2026-11-25T14:21:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "022",
+      "name": "ubuntu-ws-25",
+      "ip": "192.168.1.136"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.183",
+      "dstuser": "USR011",
+      "failed_login_count": 0,
+      "file_access_count": 15,
+      "session_duration_minutes": 48.5,
+      "data_transfer_mb": 16.21,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-26T10:00:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.153",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR013",
+      "failed_login_count": 0,
+      "file_access_count": 25,
+      "session_duration_minutes": 31.4,
+      "bytes_out": 24506010
+    }
+  },
+  {
+    "timestamp": "2026-11-24T14:53:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.133",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR021",
+      "failed_login_count": 0,
+      "file_access_count": 14,
+      "session_duration_minutes": 31.4,
+      "data_transfer_mb": 51.65
+    }
+  },
+  {
+    "timestamp": "2026-11-16T18:54:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.93",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR021",
+      "failed_login_count": 0,
+      "file_access_count": 3,
+      "session_duration_minutes": 76.3,
+      "bytes_out": 50846459
+    }
+  },
+  {
+    "timestamp": "2026-11-19T17:40:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.30",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR017",
+      "failed_login_count": 0,
+      "file_access_count": 20,
+      "session_duration_minutes": 68.9,
+      "bytes_out": 36325679
+    }
+  },
+  {
+    "timestamp": "2026-11-16T02:21:00+0800",
+    "rule": {
+      "level": 12,
+      "description": "Firewall alert: abnormally high outbound data transfer",
+      "id": "100102",
+      "groups": [
+        "firewall",
+        "exfiltration",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "10.0.5.69",
+      "dstip": "external-share.com",
+      "dstuser": "USR003",
+      "failed_login_count": 1,
+      "file_access_count": 90,
+      "session_duration_minutes": 156.4,
+      "bytes_out": 587805826
+    }
+  },
+  {
+    "timestamp": "2026-11-23T18:37:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "004",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 5
+    },
+    "data": {
+      "srcip": "192.168.1.79",
+      "dstuser": "USR023",
+      "failed_login_count": 0,
+      "session_duration_minutes": 123.3,
+      "data_transfer_mb": 7.22
+    }
+  },
+  {
+    "timestamp": "2026-11-26T16:14:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.178",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR018",
+      "failed_login_count": 0,
+      "file_access_count": 25,
+      "session_duration_minutes": 71.0,
+      "data_transfer_mb": 29.11
+    }
+  },
+  {
+    "timestamp": "2026-11-22T12:31:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.74",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR020",
+      "failed_login_count": 0,
+      "file_access_count": 4,
+      "session_duration_minutes": 64.7,
+      "bytes_out": 12926726
+    }
+  },
+  {
+    "timestamp": "2026-11-27T13:16:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.60",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR016",
+      "failed_login_count": 0,
+      "file_access_count": 15,
+      "session_duration_minutes": 62.8,
+      "data_transfer_mb": 56.32
+    }
+  },
+  {
+    "timestamp": "2026-11-19T11:37:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "014",
+      "name": "ubuntu-ws-03",
+      "ip": "192.168.1.195"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.194",
+      "dstuser": "USR013",
+      "failed_login_count": 0,
+      "file_access_count": 17,
+      "session_duration_minutes": 73.6,
+      "data_transfer_mb": 38.68,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-24T13:31:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.179",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR017",
+      "failed_login_count": 0,
+      "file_access_count": 13,
+      "session_duration_minutes": 40.6,
+      "bytes_out": 9745190
+    }
+  },
+  {
+    "timestamp": "2026-11-28T10:48:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.145",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR018",
+      "failed_login_count": 0,
+      "file_access_count": 19,
+      "session_duration_minutes": 83.8,
+      "bytes_out": 41607259
+    }
+  },
+  {
+    "timestamp": "2026-11-15T22:15:00+0800",
+    "rule": {
+      "level": 12,
+      "description": "Firewall alert: abnormally high outbound data transfer",
+      "id": "100102",
+      "groups": [
+        "firewall",
+        "exfiltration",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "10.0.5.64",
+      "dstip": "suspicious-domain.com",
+      "dstuser": "USR007",
+      "failed_login_count": 1,
+      "file_access_count": 77,
+      "session_duration_minutes": 141.7,
+      "bytes_out": 772577691
+    }
+  },
+  {
+    "timestamp": "2026-11-28T15:08:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.103",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR025",
+      "failed_login_count": 0,
+      "file_access_count": 23,
+      "session_duration_minutes": 43.3,
+      "bytes_out": 40724612
+    }
+  },
+  {
+    "timestamp": "2026-11-18T10:38:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "024",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 9
+    },
+    "data": {
+      "srcip": "192.168.1.43",
+      "dstuser": "USR018",
+      "failed_login_count": 0,
+      "session_duration_minutes": 107.7,
+      "data_transfer_mb": 44.96
+    }
+  },
+  {
+    "timestamp": "2026-11-15T18:55:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "009",
+      "name": "ubuntu-ws-10",
+      "ip": "192.168.1.55"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.45",
+      "dstuser": "USR019",
+      "failed_login_count": 0,
+      "file_access_count": 19,
+      "session_duration_minutes": 80.8,
+      "data_transfer_mb": 7.5,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-17T08:48:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "022",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 9
+    },
+    "data": {
+      "srcip": "192.168.1.115",
+      "dstuser": "USR006",
+      "failed_login_count": 0,
+      "session_duration_minutes": 90.5,
+      "data_transfer_mb": 29.49
+    }
+  },
+  {
+    "timestamp": "2026-11-15T12:14:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.148",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR018",
+      "failed_login_count": 0,
+      "file_access_count": 5,
+      "session_duration_minutes": 49.6,
+      "bytes_out": 48332118
+    }
+  },
+  {
+    "timestamp": "2026-11-29T13:09:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "016",
+      "name": "ubuntu-ws-01",
+      "ip": "192.168.1.24"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.34",
+      "dstuser": "USR005",
+      "failed_login_count": 0,
+      "file_access_count": 20,
+      "session_duration_minutes": 95.2,
+      "data_transfer_mb": 32.03,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-20T08:10:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "003",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 18
+    },
+    "data": {
+      "srcip": "192.168.1.179",
+      "dstuser": "USR009",
+      "failed_login_count": 0,
+      "session_duration_minutes": 67.6,
+      "data_transfer_mb": 46.66
+    }
+  },
+  {
+    "timestamp": "2026-11-18T02:42:00+0800",
+    "rule": {
+      "level": 11,
+      "description": "VPN anomaly: extended after-hours session with large transfer",
+      "id": "100310",
+      "groups": [
+        "vpn",
+        "exfiltration"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.37",
+      "destination": "restricted-data-hub.com",
+      "dstuser": "USR007",
+      "failed_login_count": 4,
+      "file_access_count": 60,
+      "session_duration_minutes": 411.1,
+      "data_transfer_mb": 345.01
+    }
+  },
+  {
+    "timestamp": "2026-11-21T15:54:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.190",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR024",
+      "failed_login_count": 0,
+      "file_access_count": 9,
+      "session_duration_minutes": 92.3,
+      "bytes_out": 41538339
+    }
+  },
+  {
+    "timestamp": "2026-11-29T16:38:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.33",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR015",
+      "failed_login_count": 0,
+      "file_access_count": 10,
+      "session_duration_minutes": 118.7,
+      "data_transfer_mb": 16.37
+    }
+  },
+  {
+    "timestamp": "2026-11-20T18:39:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "004",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 10
+    },
+    "data": {
+      "srcip": "192.168.1.62",
+      "dstuser": "USR003",
+      "failed_login_count": 0,
+      "session_duration_minutes": 90.5,
+      "data_transfer_mb": 14.46
+    }
+  },
+  {
+    "timestamp": "2026-11-15T16:09:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.83",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR014",
+      "failed_login_count": 0,
+      "file_access_count": 14,
+      "session_duration_minutes": 43.9,
+      "bytes_out": 32727729
+    }
+  },
+  {
+    "timestamp": "2026-11-29T12:53:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.134",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR015",
+      "failed_login_count": 0,
+      "file_access_count": 7,
+      "session_duration_minutes": 19.1,
+      "bytes_out": 13547151
+    }
+  },
+  {
+    "timestamp": "2026-11-20T15:24:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "023",
+      "name": "ubuntu-ws-22",
+      "ip": "192.168.1.153"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.93",
+      "dstuser": "USR008",
+      "failed_login_count": 0,
+      "file_access_count": 4,
+      "session_duration_minutes": 58.8,
+      "data_transfer_mb": 16.88,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-28T16:06:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.85",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR017",
+      "failed_login_count": 0,
+      "file_access_count": 4,
+      "session_duration_minutes": 16.8,
+      "bytes_out": 7657780
+    }
+  },
+  {
+    "timestamp": "2026-11-24T01:24:00+0800",
+    "rule": {
+      "level": 11,
+      "description": "VPN anomaly: extended after-hours session with large transfer",
+      "id": "100310",
+      "groups": [
+        "vpn",
+        "exfiltration"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.88",
+      "destination": "restricted-data-hub.com",
+      "dstuser": "USR019",
+      "failed_login_count": 5,
+      "file_access_count": 84,
+      "session_duration_minutes": 323.7,
+      "data_transfer_mb": 352.51
+    }
+  },
+  {
+    "timestamp": "2026-11-15T09:25:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "006",
+      "name": "ubuntu-ws-18",
+      "ip": "192.168.1.75"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.14",
+      "dstuser": "USR005",
+      "failed_login_count": 0,
+      "file_access_count": 4,
+      "session_duration_minutes": 86.5,
+      "data_transfer_mb": 24.39,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-28T13:45:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "010",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 20
+    },
+    "data": {
+      "srcip": "192.168.1.71",
+      "dstuser": "USR024",
+      "failed_login_count": 0,
+      "session_duration_minutes": 55.4,
+      "data_transfer_mb": 49.83
+    }
+  },
+  {
+    "timestamp": "2026-11-18T14:15:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.117",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR023",
+      "failed_login_count": 0,
+      "file_access_count": 4,
+      "session_duration_minutes": 51.6,
+      "bytes_out": 39597240
+    }
+  },
+  {
+    "timestamp": "2026-11-18T09:37:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.161",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR015",
+      "failed_login_count": 0,
+      "file_access_count": 16,
+      "session_duration_minutes": 87.9,
+      "data_transfer_mb": 10.9
+    }
+  },
+  {
+    "timestamp": "2026-11-21T08:33:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.45",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR007",
+      "failed_login_count": 0,
+      "file_access_count": 13,
+      "session_duration_minutes": 58.9,
+      "data_transfer_mb": 38.67
+    }
+  },
+  {
+    "timestamp": "2026-11-27T14:55:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "012",
+      "name": "ubuntu-ws-20",
+      "ip": "192.168.1.143"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.52",
+      "dstuser": "USR009",
+      "failed_login_count": 0,
+      "file_access_count": 20,
+      "session_duration_minutes": 50.0,
+      "data_transfer_mb": 11.32,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-23T10:29:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.38",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR003",
+      "failed_login_count": 0,
+      "file_access_count": 7,
+      "session_duration_minutes": 126.6,
+      "data_transfer_mb": 32.88
+    }
+  },
+  {
+    "timestamp": "2026-11-18T02:03:00+0800",
+    "rule": {
+      "level": 10,
+      "description": "FIM alert: bulk sensitive file access detected",
+      "id": "100205",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "004",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/restricted-data/payroll_db",
+      "files_accessed": 91
+    },
+    "data": {
+      "srcip": "10.0.5.77",
+      "dstuser": "USR003",
+      "failed_login_count": 3,
+      "session_duration_minutes": 265.9,
+      "data_transfer_mb": 136.06
+    }
+  },
+  {
+    "timestamp": "2026-11-29T08:13:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "015",
+      "name": "ubuntu-ws-18",
+      "ip": "192.168.1.180"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.19",
+      "dstuser": "USR006",
+      "failed_login_count": 0,
+      "file_access_count": 16,
+      "session_duration_minutes": 94.9,
+      "data_transfer_mb": 24.17,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-29T11:41:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.22",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR002",
+      "failed_login_count": 0,
+      "file_access_count": 13,
+      "session_duration_minutes": 40.9,
+      "data_transfer_mb": 45.85
+    }
+  },
+  {
+    "timestamp": "2026-11-18T08:18:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "016",
+      "name": "ubuntu-ws-09",
+      "ip": "192.168.1.28"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.189",
+      "dstuser": "USR009",
+      "failed_login_count": 0,
+      "file_access_count": 19,
+      "session_duration_minutes": 75.4,
+      "data_transfer_mb": 27.1,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-22T08:34:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.68",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR008",
+      "failed_login_count": 0,
+      "file_access_count": 20,
+      "session_duration_minutes": 43.4,
+      "bytes_out": 10286900
+    }
+  },
+  {
+    "timestamp": "2026-11-15T14:24:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "015",
+      "name": "ubuntu-ws-22",
+      "ip": "192.168.1.169"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.55",
+      "dstuser": "USR002",
+      "failed_login_count": 0,
+      "file_access_count": 9,
+      "session_duration_minutes": 30.6,
+      "data_transfer_mb": 10.57,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-20T14:17:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "015",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 7
+    },
+    "data": {
+      "srcip": "192.168.1.14",
+      "dstuser": "USR025",
+      "failed_login_count": 0,
+      "session_duration_minutes": 57.9,
+      "data_transfer_mb": 42.39
+    }
+  },
+  {
+    "timestamp": "2026-11-24T16:49:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "016",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 32
+    },
+    "data": {
+      "srcip": "192.168.1.187",
+      "dstuser": "USR005",
+      "failed_login_count": 0,
+      "session_duration_minutes": 36.4,
+      "data_transfer_mb": 44.94
+    }
+  },
+  {
+    "timestamp": "2026-11-22T23:07:00+0800",
+    "rule": {
+      "level": 12,
+      "description": "Firewall alert: abnormally high outbound data transfer",
+      "id": "100102",
+      "groups": [
+        "firewall",
+        "exfiltration",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "10.0.5.10",
+      "dstip": "unknown-upload.net",
+      "dstuser": "USR007",
+      "failed_login_count": 0,
+      "file_access_count": 89,
+      "session_duration_minutes": 184.7,
+      "bytes_out": 494065488
+    }
+  },
+  {
+    "timestamp": "2026-11-20T16:22:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "024",
+      "name": "ubuntu-ws-22",
+      "ip": "192.168.1.161"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.15",
+      "dstuser": "USR019",
+      "failed_login_count": 0,
+      "file_access_count": 9,
+      "session_duration_minutes": 26.0,
+      "data_transfer_mb": 39.74,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-24T18:36:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "010",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 28
+    },
+    "data": {
+      "srcip": "192.168.1.146",
+      "dstuser": "USR010",
+      "failed_login_count": 0,
+      "session_duration_minutes": 21.2,
+      "data_transfer_mb": 6.43
+    }
+  },
+  {
+    "timestamp": "2026-11-17T15:37:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "008",
+      "name": "ubuntu-ws-22",
+      "ip": "192.168.1.130"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.50",
+      "dstuser": "USR024",
+      "failed_login_count": 1,
+      "file_access_count": 5,
+      "session_duration_minutes": 21.4,
+      "data_transfer_mb": 2.17,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-19T10:26:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.15",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR017",
+      "failed_login_count": 0,
+      "file_access_count": 17,
+      "session_duration_minutes": 61.7,
+      "bytes_out": 59938759
+    }
+  },
+  {
+    "timestamp": "2026-11-25T18:00:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.160",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR013",
+      "failed_login_count": 0,
+      "file_access_count": 7,
+      "session_duration_minutes": 41.5,
+      "data_transfer_mb": 55.76
+    }
+  },
+  {
+    "timestamp": "2026-11-27T09:54:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.80",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR015",
+      "failed_login_count": 0,
+      "file_access_count": 18,
+      "session_duration_minutes": 122.3,
+      "data_transfer_mb": 50.04
+    }
+  },
+  {
+    "timestamp": "2026-11-19T15:47:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.130",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR010",
+      "failed_login_count": 0,
+      "file_access_count": 13,
+      "session_duration_minutes": 133.2,
+      "data_transfer_mb": 54.99
+    }
+  },
+  {
+    "timestamp": "2026-11-24T23:01:00+0800",
+    "rule": {
+      "level": 12,
+      "description": "Firewall alert: abnormally high outbound data transfer",
+      "id": "100102",
+      "groups": [
+        "firewall",
+        "exfiltration",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "10.0.5.37",
+      "dstip": "suspicious-domain.com",
+      "dstuser": "USR003",
+      "failed_login_count": 2,
+      "file_access_count": 90,
+      "session_duration_minutes": 256.8,
+      "bytes_out": 856782695
+    }
+  },
+  {
+    "timestamp": "2026-11-28T18:20:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "004",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 12
+    },
+    "data": {
+      "srcip": "192.168.1.108",
+      "dstuser": "USR008",
+      "failed_login_count": 0,
+      "session_duration_minutes": 34.1,
+      "data_transfer_mb": 21.76
+    }
+  },
+  {
+    "timestamp": "2026-11-21T11:39:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.148",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR018",
+      "failed_login_count": 0,
+      "file_access_count": 20,
+      "session_duration_minutes": 92.5,
+      "bytes_out": 45244351
+    }
+  },
+  {
+    "timestamp": "2026-11-28T15:15:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "017",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 14
+    },
+    "data": {
+      "srcip": "192.168.1.19",
+      "dstuser": "USR012",
+      "failed_login_count": 0,
+      "session_duration_minutes": 100.8,
+      "data_transfer_mb": 46.24
+    }
+  },
+  {
+    "timestamp": "2026-11-17T14:42:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "015",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 17
+    },
+    "data": {
+      "srcip": "192.168.1.172",
+      "dstuser": "USR010",
+      "failed_login_count": 0,
+      "session_duration_minutes": 74.7,
+      "data_transfer_mb": 7.96
+    }
+  },
+  {
+    "timestamp": "2026-11-26T08:51:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.153",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR010",
+      "failed_login_count": 0,
+      "file_access_count": 12,
+      "session_duration_minutes": 81.1,
+      "bytes_out": 18266849
+    }
+  },
+  {
+    "timestamp": "2026-11-25T16:56:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.180",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR023",
+      "failed_login_count": 0,
+      "file_access_count": 22,
+      "session_duration_minutes": 53.0,
+      "bytes_out": 53207206
+    }
+  },
+  {
+    "timestamp": "2026-11-27T14:33:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 18
+    },
+    "data": {
+      "srcip": "192.168.1.144",
+      "dstuser": "USR012",
+      "failed_login_count": 0,
+      "session_duration_minutes": 67.2,
+      "data_transfer_mb": 36.14
+    }
+  },
+  {
+    "timestamp": "2026-11-28T02:35:00+0800",
+    "rule": {
+      "level": 11,
+      "description": "VPN anomaly: extended after-hours session with large transfer",
+      "id": "100310",
+      "groups": [
+        "vpn",
+        "exfiltration"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.55",
+      "destination": "restricted-data-hub.com",
+      "dstuser": "USR012",
+      "failed_login_count": 2,
+      "file_access_count": 56,
+      "session_duration_minutes": 360.1,
+      "data_transfer_mb": 157.2
+    }
+  },
+  {
+    "timestamp": "2026-11-21T15:52:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "014",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 21
+    },
+    "data": {
+      "srcip": "192.168.1.58",
+      "dstuser": "USR020",
+      "failed_login_count": 0,
+      "session_duration_minutes": 61.1,
+      "data_transfer_mb": 32.27
+    }
+  },
+  {
+    "timestamp": "2026-11-16T11:25:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "015",
+      "name": "ubuntu-ws-20",
+      "ip": "192.168.1.98"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.172",
+      "dstuser": "USR004",
+      "failed_login_count": 0,
+      "file_access_count": 15,
+      "session_duration_minutes": 37.3,
+      "data_transfer_mb": 15.36,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-16T09:48:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.178",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR001",
+      "failed_login_count": 0,
+      "file_access_count": 7,
+      "session_duration_minutes": 49.2,
+      "bytes_out": 29111636
+    }
+  },
+  {
+    "timestamp": "2026-11-16T11:55:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.97",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR021",
+      "failed_login_count": 0,
+      "file_access_count": 23,
+      "session_duration_minutes": 51.7,
+      "data_transfer_mb": 14.76
+    }
+  },
+  {
+    "timestamp": "2026-11-17T15:29:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "018",
+      "name": "ubuntu-ws-14",
+      "ip": "192.168.1.43"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.33",
+      "dstuser": "USR008",
+      "failed_login_count": 0,
+      "file_access_count": 16,
+      "session_duration_minutes": 55.2,
+      "data_transfer_mb": 44.64,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-22T08:28:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.99",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR015",
+      "failed_login_count": 0,
+      "file_access_count": 27,
+      "session_duration_minutes": 41.8,
+      "data_transfer_mb": 12.59
+    }
+  },
+  {
+    "timestamp": "2026-11-21T18:04:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.192",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR006",
+      "failed_login_count": 0,
+      "file_access_count": 20,
+      "session_duration_minutes": 54.5,
+      "bytes_out": 29730909
+    }
+  },
+  {
+    "timestamp": "2026-11-17T01:54:00+0800",
+    "rule": {
+      "level": 12,
+      "description": "Firewall alert: abnormally high outbound data transfer",
+      "id": "100102",
+      "groups": [
+        "firewall",
+        "exfiltration",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "10.0.5.87",
+      "dstip": "suspicious-domain.com",
+      "dstuser": "USR012",
+      "failed_login_count": 2,
+      "file_access_count": 61,
+      "session_duration_minutes": 226.4,
+      "bytes_out": 504146768
+    }
+  },
+  {
+    "timestamp": "2026-11-26T11:23:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "014",
+      "name": "ubuntu-ws-21",
+      "ip": "192.168.1.31"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.157",
+      "dstuser": "USR004",
+      "failed_login_count": 0,
+      "file_access_count": 12,
+      "session_duration_minutes": 55.6,
+      "data_transfer_mb": 28.44,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-19T11:47:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "017",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 18
+    },
+    "data": {
+      "srcip": "192.168.1.74",
+      "dstuser": "USR019",
+      "failed_login_count": 0,
+      "session_duration_minutes": 23.7,
+      "data_transfer_mb": 35.48
+    }
+  },
+  {
+    "timestamp": "2026-11-22T12:26:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.63",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR017",
+      "failed_login_count": 0,
+      "file_access_count": 25,
+      "session_duration_minutes": 89.3,
+      "bytes_out": 47217823
+    }
+  },
+  {
+    "timestamp": "2026-11-17T13:52:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.77",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR015",
+      "failed_login_count": 0,
+      "file_access_count": 12,
+      "session_duration_minutes": 19.4,
+      "bytes_out": 40215618
+    }
+  },
+  {
+    "timestamp": "2026-11-29T11:38:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.188",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR001",
+      "failed_login_count": 0,
+      "file_access_count": 13,
+      "session_duration_minutes": 71.9,
+      "bytes_out": 60611375
+    }
+  },
+  {
+    "timestamp": "2026-11-25T13:25:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.166",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR004",
+      "failed_login_count": 0,
+      "file_access_count": 18,
+      "session_duration_minutes": 103.0,
+      "data_transfer_mb": 47.16
+    }
+  },
+  {
+    "timestamp": "2026-11-28T14:48:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.159",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR012",
+      "failed_login_count": 0,
+      "file_access_count": 14,
+      "session_duration_minutes": 98.3,
+      "data_transfer_mb": 29.7
+    }
+  },
+  {
+    "timestamp": "2026-11-21T03:50:00+0800",
+    "rule": {
+      "level": 10,
+      "description": "FIM alert: bulk sensitive file access detected",
+      "id": "100205",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "004",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/restricted-data/payroll_db",
+      "files_accessed": 131
+    },
+    "data": {
+      "srcip": "10.0.5.11",
+      "dstuser": "USR012",
+      "failed_login_count": 3,
+      "session_duration_minutes": 186.1,
+      "data_transfer_mb": 128.36
+    }
+  },
+  {
+    "timestamp": "2026-11-28T12:34:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "004",
+      "name": "ubuntu-ws-25",
+      "ip": "192.168.1.94"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.120",
+      "dstuser": "USR001",
+      "failed_login_count": 0,
+      "file_access_count": 14,
+      "session_duration_minutes": 43.5,
+      "data_transfer_mb": 39.18,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-19T08:13:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 7
+    },
+    "data": {
+      "srcip": "192.168.1.68",
+      "dstuser": "USR023",
+      "failed_login_count": 0,
+      "session_duration_minutes": 39.4,
+      "data_transfer_mb": 40.44
+    }
+  },
+  {
+    "timestamp": "2026-11-23T15:06:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "010",
+      "name": "ubuntu-ws-05",
+      "ip": "192.168.1.37"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.117",
+      "dstuser": "USR020",
+      "failed_login_count": 0,
+      "file_access_count": 5,
+      "session_duration_minutes": 81.0,
+      "data_transfer_mb": 4.87,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-27T09:37:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.19",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR004",
+      "failed_login_count": 0,
+      "file_access_count": 8,
+      "session_duration_minutes": 82.9,
+      "data_transfer_mb": 55.87
+    }
+  },
+  {
+    "timestamp": "2026-11-15T12:26:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.152",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR024",
+      "failed_login_count": 0,
+      "file_access_count": 24,
+      "session_duration_minutes": 80.9,
+      "bytes_out": 30686892
+    }
+  },
+  {
+    "timestamp": "2026-11-21T12:09:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.173",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR002",
+      "failed_login_count": 0,
+      "file_access_count": 20,
+      "session_duration_minutes": 24.0,
+      "bytes_out": 28149861
+    }
+  },
+  {
+    "timestamp": "2026-11-16T15:36:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "OpenVPN session established",
+      "id": "81801",
+      "groups": [
+        "vpn",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "vpn-gw-01",
+      "ip": "10.8.0.1"
+    },
+    "decoder": {
+      "name": "openvpn"
+    },
+    "location": "/var/log/openvpn.log",
+    "data": {
+      "srcip": "10.8.0.132",
+      "destination": "corp-vpn-gateway",
+      "dstuser": "USR002",
+      "failed_login_count": 0,
+      "file_access_count": 18,
+      "session_duration_minutes": 106.3,
+      "data_transfer_mb": 18.08
+    }
+  },
+  {
+    "timestamp": "2026-11-19T01:50:00+0800",
+    "rule": {
+      "level": 12,
+      "description": "Firewall alert: abnormally high outbound data transfer",
+      "id": "100102",
+      "groups": [
+        "firewall",
+        "exfiltration",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "10.0.5.65",
+      "dstip": "external-share.com",
+      "dstuser": "USR003",
+      "failed_login_count": 2,
+      "file_access_count": 92,
+      "session_duration_minutes": 179.3,
+      "bytes_out": 621653400
+    }
+  },
+  {
+    "timestamp": "2026-11-20T10:48:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.17",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR007",
+      "failed_login_count": 0,
+      "file_access_count": 6,
+      "session_duration_minutes": 26.4,
+      "bytes_out": 27511746
+    }
+  },
+  {
+    "timestamp": "2026-11-21T09:54:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "012",
+      "name": "ubuntu-ws-19",
+      "ip": "192.168.1.181"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.33",
+      "dstuser": "USR012",
+      "failed_login_count": 0,
+      "file_access_count": 19,
+      "session_duration_minutes": 35.8,
+      "data_transfer_mb": 16.63,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-19T16:35:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "sshd: authentication succeeded",
+      "id": "5715",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ]
+    },
+    "agent": {
+      "id": "018",
+      "name": "ubuntu-ws-03",
+      "ip": "192.168.1.186"
+    },
+    "decoder": {
+      "name": "sshd"
+    },
+    "location": "/var/log/auth.log",
+    "data": {
+      "srcip": "192.168.1.67",
+      "dstuser": "USR003",
+      "failed_login_count": 1,
+      "file_access_count": 19,
+      "session_duration_minutes": 48.0,
+      "data_transfer_mb": 35.71,
+      "destination": "internal"
+    }
+  },
+  {
+    "timestamp": "2026-11-17T10:12:00+0800",
+    "rule": {
+      "level": 3,
+      "description": "Firewall outbound connection allowed",
+      "id": "4100",
+      "groups": [
+        "firewall",
+        "network"
+      ]
+    },
+    "agent": {
+      "id": "001",
+      "name": "fw-edge-01",
+      "ip": "192.168.1.1"
+    },
+    "decoder": {
+      "name": "iptables"
+    },
+    "location": "/var/log/ufw.log",
+    "data": {
+      "srcip": "192.168.1.184",
+      "dstip": "intranet.corp.local",
+      "dstuser": "USR005",
+      "failed_login_count": 0,
+      "file_access_count": 6,
+      "session_duration_minutes": 43.2,
+      "bytes_out": 39152872
+    }
+  },
+  {
+    "timestamp": "2026-11-20T11:12:00+0800",
+    "rule": {
+      "level": 5,
+      "description": "File integrity monitoring event",
+      "id": "550",
+      "groups": [
+        "ossec",
+        "syscheck",
+        "fim"
+      ]
+    },
+    "agent": {
+      "id": "012",
+      "name": "filesrv-01",
+      "ip": "192.168.1.50"
+    },
+    "decoder": {
+      "name": "syscheck_integrity_changed"
+    },
+    "location": "syscheck",
+    "syscheck": {
+      "path": "/shared/docs/report.xlsx",
+      "files_accessed": 20
+    },
+    "data": {
+      "srcip": "192.168.1.26",
+      "dstuser": "USR016",
+      "failed_login_count": 0,
+      "session_duration_minutes": 120.0,
+      "data_transfer_mb": 34.76
+    }
+  }
+]
