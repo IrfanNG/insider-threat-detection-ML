@@ -112,7 +112,7 @@ def render_confusion_matrix_figure(cm: list, algo_name: str) -> go.Figure:
 
 
 # --- Page Header ---
-st.title("🛡️ An Intelligent System for Insider Threat Detection Using Machine Learning")
+st.title("An Intelligent System for Insider Threat Detection Using Machine Learning")
 st.caption(
     "Dual-layer detection engine combining Rule-Based Analysis (Layer 1), "
     "Machine Learning with SMOTE (Layer 2), and 0–100 Intelligent Risk Scoring."
@@ -249,7 +249,7 @@ ml_anomalies_count = int(df["ml_anomaly"].sum())
 critical_risk_count = int((df["risk_level"] == "Critical").sum())
 best_algorithm = str(ml_report["best_algorithm"])
 
-k1, k2, k3, k4, k5, k6 = st.columns(6)
+k1, k2, k3, k4, k5, k6 = st.columns([1, 1, 1, 1, 1, 1.45])
 k1.metric("Total Users", f"{total_users:,}")
 k2.metric("Total Logs", f"{total_logs:,}")
 k3.metric("Rule Flags", f"{rule_flags_count:,}")
