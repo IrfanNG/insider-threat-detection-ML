@@ -153,8 +153,8 @@ def inject_design_system() -> None:
             display: flex;
             align-items: center;
             gap: 10px;
-            padding-bottom: 14px;
-            margin-bottom: 14px;
+            padding-bottom: 12px;
+            margin-bottom: 2px;
             border-bottom: 1px solid var(--border);
         }
         .sidebar-brand-icon {
@@ -547,9 +547,14 @@ def inject_design_system() -> None:
             min-height: 34px !important;
             box-shadow: none !important;
         }
-        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] div,
-        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] p {
+        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] > div {
             width: 100% !important;
+            display: flex !important;
+            justify-content: flex-start !important;
+            align-items: center !important;
+        }
+        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] span,
+        section[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] p {
             text-align: left !important;
             margin: 0 !important;
         }
@@ -581,7 +586,10 @@ def inject_design_system() -> None:
             border-radius: var(--radius) !important;
             margin-top: 10px !important;
         }
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid^="stBaseButton-"] div,
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid^="stBaseButton-"] > div {
+            justify-content: center !important;
+        }
+        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid^="stBaseButton-"] span,
         section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid^="stBaseButton-"] p {
             text-align: center !important;
         }
@@ -618,8 +626,12 @@ def inject_design_system() -> None:
             text-transform: uppercase;
             letter-spacing: 0.06em;
             color: #A1A1AA;
-            padding: 10px 0 2px 8px;
-            line-height: 1.4;
+            margin: 8px 0 0 0;
+            padding: 0 0 0 10px;
+            line-height: 1.6;
+        }
+        section[data-testid="stSidebar"] .stMarkdown {
+            margin-bottom: 0 !important;
         }
 
         /* Clean dataframe frame */
