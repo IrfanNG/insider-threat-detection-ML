@@ -1,6 +1,7 @@
 """An Intelligent System for Insider Threat Detection Using Machine Learning.
 
-Streamlit web application combining:
+Streamlit web application styled with a restrained Zinc/Neutral shadcn-admin
+design system, combining:
 - Layer 1: Rule-based insider threat detection
 - Layer 2: Machine learning anomaly detection (SMOTE + Isolation Forest, One-Class SVM, K-Means)
 - Intelligent Risk Scoring (0–100: Low, Medium, High, Critical)
@@ -10,8 +11,9 @@ Streamlit web application combining:
 
 from __future__ import annotations
 
+import html
 import os
-from typing import Any, Dict
+from typing import Any, Dict, List, Tuple
 
 import pandas as pd
 import plotly.express as px
@@ -39,11 +41,40 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SAMPLE_CSV_PATH = os.path.join(BASE_DIR, "data", "sample_logs.csv")
 WAZUH_SAMPLE_PATH = os.path.join(BASE_DIR, "wazuh_sample.json")
 
+# Restrained Zinc/Neutral + Semantic Status Palette (shadcn-admin inspired)
+ZINC_950 = "#09090B"
+ZINC_900 = "#18181B"
+ZINC_700 = "#3F3F46"
+ZINC_500 = "#71717A"
+ZINC_300 = "#D4D4D8"
+ZINC_200 = "#E4E4E7"
+ZINC_100 = "#F4F4F5"
+ZINC_50 = "#FAFAFA"
+
 RISK_COLORS = {
-    "Low": "#2ecc71",
-    "Medium": "#f39c12",
-    "High": "#e67e22",
-    "Critical": "#e74c3c",
+    "Low": "#10B981",       # Emerald-500
+    "Medium": "#D97706",    # Amber-600
+    "High": "#EA580C",      # Orange-600
+    "Critical": "#DC2626",  # Red-600
+}
+
+CHART_PALETTE = [
+    "#18181B",  # Zinc-900
+    "#10B981",  # Emerald-500
+    "#D97706",  # Amber-600
+    "#6366F1",  # Indigo-500 (restrained accent)
+    "#71717A",  # Zinc-500
+]
+
+# Crisp 16px Lucide-style inline SVGs (zero emoji glyph dependency)
+ICONS = {
+    "users": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    "logs": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+    "flag": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+    "cpu": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+    "alert": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    "award": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
+    "shield": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
 }
 
 
@@ -58,11 +89,604 @@ def _supports_width_stretch() -> bool:
 STRETCH_KW: Dict[str, Any] = {"width": "stretch"} if _supports_width_stretch() else {"use_container_width": True}
 
 st.set_page_config(
-    page_title="An Intelligent System for Insider Threat Detection Using Machine Learning",
-    page_icon="🛡️",
+    page_title="Insider Threat Detection — ML Security Console",
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+
+def inject_design_system() -> None:
+    """Apply clean shadcn-admin Zinc/Neutral visual tokens and typography."""
+    st.markdown(
+        """
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+        :root {
+            --bg: #FFFFFF;
+            --fg: #09090B;
+            --muted: #F4F4F5;
+            --muted-fg: #71717A;
+            --border: #E4E4E7;
+            --primary: #18181B;
+            --primary-fg: #FAFAFA;
+            --sidebar-bg: #FAFAFA;
+            --radius: 8px;
+        }
+
+        html, body, [class*="css"], .stApp {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+            color: var(--fg);
+            background-color: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Clean up default Streamlit chrome */
+        #MainMenu, footer, [data-testid="stStatusWidget"], .stDeployButton, [data-testid="stAppDeployButton"] {
+            display: none !important;
+        }
+        header[data-testid="stHeader"] {
+            background: transparent !important;
+            height: 2.25rem !important;
+        }
+
+        /* Tight, intentional page container */
+        .block-container {
+            padding-top: 1.25rem !important;
+            padding-bottom: 2.5rem !important;
+            padding-left: 2rem !important;
+            padding-right: 2rem !important;
+            max-width: 1480px;
+        }
+
+        /* Sidebar refinement */
+        section[data-testid="stSidebar"] {
+            background-color: var(--sidebar-bg) !important;
+            border-right: 1px solid var(--border) !important;
+        }
+        section[data-testid="stSidebar"] .block-container {
+            padding-top: 1.25rem !important;
+            padding-left: 1rem !important;
+            padding-right: 1rem !important;
+        }
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .sidebar-brand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 7px;
+            background: var(--primary);
+            color: var(--primary-fg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .sidebar-brand-title {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--fg);
+            line-height: 1.2;
+            letter-spacing: -0.015em;
+        }
+        .sidebar-brand-sub {
+            font-size: 11px;
+            color: var(--muted-fg);
+            line-height: 1.3;
+        }
+        .sidebar-section-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted-fg);
+            margin: 6px 0 8px 0;
+        }
+        .sidebar-status-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 11px 12px;
+            margin-top: 10px;
+        }
+        .sidebar-status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            padding: 4px 0;
+            border-bottom: 1px solid #F4F4F5;
+        }
+        .sidebar-status-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .sidebar-status-k {
+            color: var(--muted-fg);
+        }
+        .sidebar-status-v {
+            color: var(--fg);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Page header */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--fg);
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+            margin: 0;
+        }
+        .page-subtitle {
+            font-size: 13px;
+            color: var(--muted-fg);
+            margin: 4px 0 0 0;
+            line-height: 1.4;
+        }
+        .header-chips {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .mono-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--sidebar-bg);
+            color: #3F3F46;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+        .mono-chip-dark {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--primary-fg);
+        }
+        .dot-live {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #10B981;
+            display: inline-block;
+        }
+
+        /* 6-card KPI grid (shadcn-admin style) */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 1180px) {
+            .kpi-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        .kpi-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            transition: border-color 0.15s ease;
+        }
+        .kpi-card:hover {
+            border-color: #D4D4D8;
+        }
+        .kpi-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted-fg);
+        }
+        .kpi-icon {
+            color: #A1A1AA;
+            display: flex;
+            align-items: center;
+        }
+        .kpi-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--fg);
+            letter-spacing: -0.025em;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .kpi-value-algo {
+            font-size: 18px;
+            letter-spacing: -0.02em;
+        }
+        .kpi-value-danger {
+            color: #DC2626;
+        }
+        .kpi-value-warn {
+            color: #D97706;
+        }
+        .kpi-sub {
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--muted-fg);
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Section cards & panels */
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 4px 0 12px 0;
+        }
+        .panel-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--fg);
+            letter-spacing: -0.015em;
+            margin: 0;
+        }
+        .panel-desc {
+            font-size: 12.5px;
+            color: var(--muted-fg);
+            margin: 2px 0 0 0;
+        }
+
+        .kv-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+        .kv-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12.5px;
+        }
+        .kv-row:last-child {
+            border-bottom: none;
+        }
+        .kv-key {
+            color: var(--muted-fg);
+            font-weight: 500;
+        }
+        .kv-val {
+            color: var(--fg);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            font-size: 12px;
+        }
+
+        /* Mini 4-column stat strip */
+        .mini-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .mini-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 14px;
+        }
+        .mini-label {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--muted-fg);
+            margin-bottom: 4px;
+        }
+        .mini-val {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--fg);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+        }
+        .mini-sub {
+            font-size: 11px;
+            color: var(--muted-fg);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 3px;
+        }
+
+        /* Status badges */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            border: 1px solid transparent;
+        }
+        .badge-low { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+        .badge-medium { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+        .badge-high { background: #FFF7ED; color: #C2410C; border-color: #FED7AA; }
+        .badge-critical { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+        .badge-neutral { background: #F4F4F5; color: #3F3F46; border-color: #E4E4E7; }
+
+        /* Banner callout (restrained neutral border instead of loud blue/green boxes) */
+        .notice-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #FAFAFA;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 12.5px;
+            color: #3F3F46;
+            margin-bottom: 16px;
+        }
+        .notice-bar strong {
+            color: var(--fg);
+        }
+
+        /* Tabs styled cleanly like shadcn underline tabs */
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0;
+            margin-bottom: 18px;
+        }
+        .stTabs [data-baseweb="tab"] {
+            height: 38px;
+            padding: 0 13px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--muted-fg);
+            background: transparent;
+            border-radius: 6px 6px 0 0;
+        }
+        .stTabs [data-baseweb="tab"]:hover {
+            color: var(--fg);
+            background: #F4F4F5;
+        }
+        .stTabs [aria-selected="true"] {
+            color: var(--fg) !important;
+            font-weight: 600 !important;
+        }
+        .stTabs [data-baseweb="tab-highlight"] {
+            background-color: var(--primary) !important;
+            height: 2px !important;
+        }
+
+        /* Buttons: Zinc-900 primary, subtle outline secondary */
+        .stButton > button[kind="primary"],
+        .stButton > button[data-testid="stBaseButton-primary"] {
+            background-color: #18181B !important;
+            color: #FAFAFA !important;
+            border: 1px solid #18181B !important;
+            border-radius: 6px !important;
+            font-size: 12.5px !important;
+            font-weight: 500 !important;
+            padding: 0.42rem 0.9rem !important;
+        }
+        .stButton > button[kind="primary"]:hover,
+        .stButton > button[data-testid="stBaseButton-primary"]:hover {
+            background-color: #27272A !important;
+            border-color: #27272A !important;
+        }
+        .stButton > button[kind="secondary"],
+        .stButton > button[data-testid="stBaseButton-secondary"],
+        .stDownloadButton > button {
+            background-color: #FFFFFF !important;
+            color: #18181B !important;
+            border: 1px solid #E4E4E7 !important;
+            border-radius: 6px !important;
+            font-size: 12.5px !important;
+            font-weight: 500 !important;
+        }
+        .stButton > button[kind="secondary"]:hover,
+        .stButton > button[data-testid="stBaseButton-secondary"]:hover,
+        .stDownloadButton > button:hover {
+            background-color: #F4F4F5 !important;
+            border-color: #D4D4D8 !important;
+        }
+
+        /* Clean dataframe frame */
+        div[data-testid="stDataFrame"] {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        /* Subtle footer */
+        .app-footer {
+            margin-top: 28px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-size: 11.5px;
+            color: var(--muted-fg);
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def style_plotly(fig: go.Figure, height: int = 380, show_legend: bool = True) -> go.Figure:
+    """Apply consistent Zinc/Neutral shadcn-admin chart styling to Plotly figures."""
+    fig.update_layout(
+        template="plotly_white",
+        font={"family": "Inter, -apple-system, sans-serif", "size": 12, "color": ZINC_700},
+        title={"font": {"size": 14, "color": ZINC_950}, "x": 0.0, "xanchor": "left"},
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="#FFFFFF",
+        height=height,
+        margin={"l": 16, "r": 16, "t": 44, "b": 24},
+        showlegend=show_legend,
+        legend={
+            "orientation": "h",
+            "yanchor": "bottom",
+            "y": 1.01,
+            "xanchor": "right",
+            "x": 1.0,
+            "font": {"size": 11, "color": ZINC_500},
+            "title_text": "",
+        },
+        hoverlabel={
+            "bgcolor": "#FFFFFF",
+            "bordercolor": ZINC_200,
+            "font": {"family": "Inter, sans-serif", "size": 12, "color": ZINC_950},
+        },
+    )
+    fig.update_xaxes(
+        showgrid=False,
+        linecolor=ZINC_200,
+        tickfont={"size": 11, "color": ZINC_500},
+        title_font={"size": 11.5, "color": ZINC_500},
+    )
+    fig.update_yaxes(
+        showgrid=True,
+        gridcolor="#F4F4F5",
+        gridwidth=1,
+        zeroline=False,
+        linecolor="rgba(0,0,0,0)",
+        tickfont={"size": 11, "color": ZINC_500},
+        title_font={"size": 11.5, "color": ZINC_500},
+    )
+    return fig
+
+
+def render_kpi_grid(cards: List[Dict[str, str]]) -> None:
+    """Render the 6 top-level KPI cards in a crisp shadcn-admin grid."""
+    items_html = []
+    for c in cards:
+        val_cls = "kpi-value"
+        if c.get("tone") == "danger":
+            val_cls += " kpi-value-danger"
+        elif c.get("tone") == "warn":
+            val_cls += " kpi-value-warn"
+        elif c.get("tone") == "algo":
+            val_cls += " kpi-value-algo"
+
+        items_html.append(
+            f"""
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-label">{html.escape(c['label'])}</span>
+                    <span class="kpi-icon">{ICONS[c['icon']]}</span>
+                </div>
+                <div class="{val_cls}" title="{html.escape(c['value'])}">{html.escape(c['value'])}</div>
+                <div class="kpi-sub">{html.escape(c['sub'])}</div>
+            </div>
+            """
+        )
+    st.markdown(f'<div class="kpi-grid">{"".join(items_html)}</div>', unsafe_allow_html=True)
+
+
+def render_mini_stats(items: List[Tuple[str, str, str, str]]) -> None:
+    """Render a 4-column mini stat strip. Each tuple: (label, value, sub, color_hex)."""
+    cards_html = []
+    for label, value, sub, color in items:
+        style_attr = f' style="color:{color};"' if color else ""
+        cards_html.append(
+            f"""
+            <div class="mini-card">
+                <div class="mini-label">{html.escape(label)}</div>
+                <div class="mini-val"{style_attr}>{html.escape(value)}</div>
+                <div class="mini-sub">{html.escape(sub)}</div>
+            </div>
+            """
+        )
+    st.markdown(f'<div class="mini-grid-4">{"".join(cards_html)}</div>', unsafe_allow_html=True)
+
+
+def render_panel_header(title: str, desc: str = "", chip: str = "") -> None:
+    """Render a crisp section header with optional right-aligned monospace formula chip."""
+    chip_html = f'<span class="mono-chip">{html.escape(chip)}</span>' if chip else ""
+    desc_html = f'<p class="panel-desc">{html.escape(desc)}</p>' if desc else ""
+    st.markdown(
+        f"""
+        <div class="panel-header">
+            <div>
+                <h3 class="panel-title">{html.escape(title)}</h3>
+                {desc_html}
+            </div>
+            {chip_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_confusion_matrix_figure(cm: list, algo_name: str) -> go.Figure:
+    """Create a refined neutral-slate Plotly heatmap for a 2x2 confusion matrix."""
+    tn, fp = cm[0][0], cm[0][1]
+    fn, tp = cm[1][0], cm[1][1]
+    z = [[tn, fp], [fn, tp]]
+    text = [
+        [f"TN<br><b>{tn:,}</b>", f"FP<br><b>{fp:,}</b>"],
+        [f"FN<br><b>{fn:,}</b>", f"TP<br><b>{tp:,}</b>"],
+    ]
+    fig = go.Figure(
+        data=go.Heatmap(
+            z=z,
+            x=["Predicted Normal (0)", "Predicted Anomaly (1)"],
+            y=["Actual Normal (0)", "Actual Anomaly (1)"],
+            text=text,
+            texttemplate="%{text}",
+            textfont={"size": 14, "family": "JetBrains Mono, monospace"},
+            colorscale=[[0.0, "#F4F4F5"], [0.5, "#A1A1AA"], [1.0, "#18181B"]],
+            showscale=False,
+            xgap=4,
+            ygap=4,
+        )
+    )
+    fig = style_plotly(fig, height=360, show_legend=False)
+    fig.update_layout(
+        title={"text": f"Confusion Matrix — {algo_name}"},
+        xaxis_title="Predicted Label",
+        yaxis_title="Actual Label",
+        yaxis={"autorange": "reversed", "showgrid": False},
+        xaxis={"showgrid": False},
+    )
+    return fig
 
 
 def execute_full_pipeline(raw_df: pd.DataFrame, source_label: str) -> None:
@@ -80,58 +704,37 @@ def execute_full_pipeline(raw_df: pd.DataFrame, source_label: str) -> None:
     st.session_state["data_loaded"] = True
 
 
-def render_confusion_matrix_figure(cm: list, algo_name: str) -> go.Figure:
-    """Create an annotated Plotly heatmap for a 2x2 confusion matrix."""
-    tn, fp = cm[0][0], cm[0][1]
-    fn, tp = cm[1][0], cm[1][1]
-    z = [[tn, fp], [fn, tp]]
-    text = [
-        [f"TN: {tn}", f"FP: {fp}"],
-        [f"FN: {fn}", f"TP: {tp}"],
-    ]
-    fig = go.Figure(
-        data=go.Heatmap(
-            z=z,
-            x=["Predicted Normal (0)", "Predicted Anomaly (1)"],
-            y=["Actual Normal (0)", "Actual Anomaly (1)"],
-            text=text,
-            texttemplate="%{text}",
-            textfont={"size": 15},
-            colorscale="Blues",
-            showscale=True,
-        )
-    )
-    fig.update_layout(
-        title=f"Confusion Matrix — {algo_name} (30% Test Set)",
-        xaxis_title="Predicted Label",
-        yaxis_title="Actual Label",
-        yaxis={"autorange": "reversed"},
-        height=380,
-    )
-    return fig
-
-
-# --- Page Header ---
-st.title("An Intelligent System for Insider Threat Detection Using Machine Learning")
-st.caption(
-    "Dual-layer detection engine combining Rule-Based Analysis (Layer 1), "
-    "Machine Learning with SMOTE (Layer 2), and 0–100 Intelligent Risk Scoring."
-)
+# Apply design system CSS
+inject_design_system()
 
 # --- Sidebar: Data Input ---
 uploader_key = st.session_state.get("uploader_key", 0)
 
 with st.sidebar:
-    st.header("Data Input")
+    st.markdown(
+        f"""
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-icon">{ICONS['shield']}</div>
+            <div>
+                <div class="sidebar-brand-title">Insider Threat ML</div>
+                <div class="sidebar-brand-sub">Dual-Layer Security Console</div>
+            </div>
+        </div>
+        <div class="sidebar-section-label">Data Source</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     input_mode = st.radio(
         "Select Data Source",
         options=["Generate Synthetic Logs", "Upload CSV", "Upload Wazuh JSON"],
         index=0,
+        label_visibility="collapsed",
     )
 
     if input_mode == "Generate Synthetic Logs":
         num_logs = st.slider(
-            "Number of Synthetic Logs",
+            "Synthetic Log Volume",
             min_value=1000,
             max_value=10000,
             value=5000,
@@ -139,10 +742,10 @@ with st.sidebar:
             help="Generates logs across 200 users with ~9% injected insider-threat anomalies.",
         )
         seed = st.number_input("Random Seed", min_value=1, max_value=9999, value=42, step=1)
-        st.caption("Configuration: 200 users · ~9% injected anomalies")
+        st.caption("Cohort: 200 users · ~9% injected anomalies")
 
-        if st.button("Generate & Run Analysis", type="primary", **STRETCH_KW):
-            with st.spinner("Generating synthetic logs & running dual-layer ML pipeline..."):
+        if st.button("Generate & Run Pipeline", type="primary", **STRETCH_KW):
+            with st.spinner("Generating logs & running ML pipeline..."):
                 synth_df = generate_synthetic_logs(
                     num_logs=num_logs,
                     num_users=200,
@@ -151,12 +754,12 @@ with st.sidebar:
                 )
                 execute_full_pipeline(
                     synth_df,
-                    source_label=f"Synthetic Logs ({num_logs:,} rows, 200 users, ~9% anomalies)",
+                    source_label=f"Synthetic ({num_logs:,} rows · 200 users)",
                 )
             st.rerun()
 
     elif input_mode == "Upload CSV":
-        st.caption("Required 11 columns: " + ", ".join(EXPECTED_COLUMNS))
+        st.caption("Requires 11 standard schema columns.")
         uploaded_csv = st.file_uploader(
             "Upload Log CSV",
             type=["csv"],
@@ -165,22 +768,22 @@ with st.sidebar:
         if uploaded_csv is not None:
             if st.button("Analyze Uploaded CSV", type="primary", **STRETCH_KW):
                 try:
-                    with st.spinner("Validating CSV & running dual-layer ML pipeline..."):
+                    with st.spinner("Validating CSV & running pipeline..."):
                         raw_csv = load_csv_logs(uploaded_csv)
-                        execute_full_pipeline(raw_csv, source_label=f"Uploaded CSV ({uploaded_csv.name})")
+                        execute_full_pipeline(raw_csv, source_label=f"CSV · {uploaded_csv.name}")
                     st.rerun()
                 except Exception as exc:
                     st.error(f"CSV Error: {exc}")
 
         if os.path.exists(SAMPLE_CSV_PATH):
             if st.button("Load Bundled Sample CSV", **STRETCH_KW):
-                with st.spinner("Loading sample CSV & running dual-layer ML pipeline..."):
+                with st.spinner("Loading sample CSV..."):
                     raw_sample = load_csv_logs(SAMPLE_CSV_PATH)
-                    execute_full_pipeline(raw_sample, source_label="Bundled Sample CSV (data/sample_logs.csv)")
+                    execute_full_pipeline(raw_sample, source_label="Sample CSV (65 rows)")
                 st.rerun()
 
     else:  # Upload Wazuh JSON
-        st.caption("Parses Wazuh JSON alerts into the 11-column schema without installing Wazuh.")
+        st.caption("Parses Wazuh JSON/NDJSON into the 11-column schema without installing Wazuh.")
         uploaded_json = st.file_uploader(
             "Upload Wazuh JSON / NDJSON",
             type=["json", "jsonl", "log"],
@@ -189,21 +792,25 @@ with st.sidebar:
         if uploaded_json is not None:
             if st.button("Parse & Analyze Wazuh JSON", type="primary", **STRETCH_KW):
                 try:
-                    with st.spinner("Parsing Wazuh alerts & running dual-layer ML pipeline..."):
+                    with st.spinner("Parsing Wazuh alerts & running pipeline..."):
                         wazuh_df = parse_wazuh_json(uploaded_json)
-                        execute_full_pipeline(wazuh_df, source_label=f"Wazuh JSON ({uploaded_json.name})")
+                        execute_full_pipeline(wazuh_df, source_label=f"Wazuh · {uploaded_json.name}")
                     st.rerun()
                 except Exception as exc:
                     st.error(f"Wazuh JSON Error: {exc}")
 
         if os.path.exists(WAZUH_SAMPLE_PATH):
-            if st.button("Load Sample Wazuh JSON", type="primary" if uploaded_json is None else "secondary", **STRETCH_KW):
-                with st.spinner("Loading wazuh_sample.json & running dual-layer ML pipeline..."):
+            if st.button(
+                "Load Sample Wazuh JSON",
+                type="primary" if uploaded_json is None else "secondary",
+                **STRETCH_KW,
+            ):
+                with st.spinner("Parsing wazuh_sample.json..."):
                     wazuh_demo = parse_wazuh_json(WAZUH_SAMPLE_PATH)
-                    execute_full_pipeline(wazuh_demo, source_label="Sample Wazuh JSON (wazuh_sample.json)")
+                    execute_full_pipeline(wazuh_demo, source_label="Wazuh Sample (150 alerts)")
                 st.rerun()
 
-    st.divider()
+    st.markdown('<div style="margin-top:12px;"></div>', unsafe_allow_html=True)
     if st.button("Clear Data", **STRETCH_KW):
         for key in ["df", "user_summary", "ml_report", "source_label", "data_loaded"]:
             st.session_state.pop(key, None)
@@ -212,9 +819,31 @@ with st.sidebar:
         st.rerun()
 
     if st.session_state.get("data_loaded"):
-        st.success(f"Active Dataset:\n{st.session_state['source_label']}")
-        meta = st.session_state["ml_report"]["metadata"]
-        st.caption(f"Artifacts saved to `artifacts/` ({meta['trained_at_utc']})")
+        meta_sb = st.session_state["ml_report"]["metadata"]
+        st.markdown(
+            f"""
+            <div class="sidebar-status-card">
+                <div class="sidebar-section-label" style="margin-top:0;">Active Run</div>
+                <div class="sidebar-status-row">
+                    <span class="sidebar-status-k">Dataset</span>
+                    <span class="sidebar-status-v">{html.escape(st.session_state['source_label'])}</span>
+                </div>
+                <div class="sidebar-status-row">
+                    <span class="sidebar-status-k">Split</span>
+                    <span class="sidebar-status-v">70% / 30%</span>
+                </div>
+                <div class="sidebar-status-row">
+                    <span class="sidebar-status-k">SMOTE</span>
+                    <span class="sidebar-status-v">{'Applied' if meta_sb['smote_applied'] else 'Skipped'}</span>
+                </div>
+                <div class="sidebar-status-row">
+                    <span class="sidebar-status-k">Artifacts</span>
+                    <span class="sidebar-status-v">artifacts/*.joblib</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 # Auto-load default 5,000 synthetic logs on initial launch (unless user clicked Clear Data)
 if not st.session_state.get("data_loaded") and not st.session_state.get("manually_cleared", False):
@@ -222,17 +851,23 @@ if not st.session_state.get("data_loaded") and not st.session_state.get("manuall
         default_df = generate_synthetic_logs(num_logs=5000, num_users=200, anomaly_ratio=0.09, seed=42)
         execute_full_pipeline(
             default_df,
-            source_label="Synthetic Logs (5,000 rows, 200 users, ~9% anomalies)",
+            source_label="Synthetic (5,000 rows · 200 users)",
         )
 
 if not st.session_state.get("data_loaded"):
-    st.info(
-        "No dataset currently loaded. Use the sidebar to **Generate Synthetic Logs**, "
-        "**Upload CSV**, or **Load/Upload Wazuh JSON**."
+    st.markdown(
+        """
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>
+                <p class="page-subtitle">No active dataset loaded. Choose Synthetic Logs, CSV Upload, or Wazuh JSON in the sidebar.</p>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
     st.stop()
 
-# Reset manual clear flag once data is active
 st.session_state["manually_cleared"] = False
 
 df: pd.DataFrame = st.session_state["df"]
@@ -241,7 +876,7 @@ ml_report: Dict[str, Any] = st.session_state["ml_report"]
 metadata: Dict[str, Any] = ml_report["metadata"]
 comparison_df: pd.DataFrame = ml_report["comparison_df"]
 
-# --- Top-of-Page KPIs (6 Metrics) ---
+# --- Compute Top-Level KPIs ---
 total_users = int(df["user_id"].nunique())
 total_logs = int(len(df))
 rule_flags_count = int(df["rule_flag"].sum())
@@ -249,15 +884,69 @@ ml_anomalies_count = int(df["ml_anomaly"].sum())
 critical_risk_count = int((df["risk_level"] == "Critical").sum())
 best_algorithm = str(ml_report["best_algorithm"])
 
-k1, k2, k3, k4, k5, k6 = st.columns([1, 1, 1, 1, 1, 1.45])
-k1.metric("Total Users", f"{total_users:,}")
-k2.metric("Total Logs", f"{total_logs:,}")
-k3.metric("Rule Flags", f"{rule_flags_count:,}")
-k4.metric("ML Anomalies", f"{ml_anomalies_count:,}")
-k5.metric("Critical Risk", f"{critical_risk_count:,}")
-k6.metric("Best Algorithm", best_algorithm)
+# --- Page Header ---
+st.markdown(
+    f"""
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>
+            <p class="page-subtitle">
+                Dual-layer SIEM analytics — Rule-Based Layer 1, SMOTE-balanced ML Layer 2, and 0–100 Intelligent Risk Scoring.
+            </p>
+        </div>
+        <div class="header-chips">
+            <span class="mono-chip"><span class="dot-live"></span> {html.escape(st.session_state['source_label'])}</span>
+            <span class="mono-chip mono-chip-dark">Best: {html.escape(best_algorithm)}</span>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
-st.divider()
+# --- Top 6 KPIs ---
+render_kpi_grid(
+    [
+        {
+            "label": "Total Users",
+            "value": f"{total_users:,}",
+            "sub": f"{int((user_summary['critical_events'] > 0).sum())} with critical alerts",
+            "icon": "users",
+        },
+        {
+            "label": "Total Logs",
+            "value": f"{total_logs:,}",
+            "sub": f"{df['log_source'].nunique()} log sources",
+            "icon": "logs",
+        },
+        {
+            "label": "Rule Flags",
+            "value": f"{rule_flags_count:,}",
+            "sub": f"{(rule_flags_count / max(total_logs, 1)) * 100:.1f}% Layer 1 hit rate",
+            "icon": "flag",
+            "tone": "warn",
+        },
+        {
+            "label": "ML Anomalies",
+            "value": f"{ml_anomalies_count:,}",
+            "sub": f"{(ml_anomalies_count / max(total_logs, 1)) * 100:.1f}% Layer 2 anomaly rate",
+            "icon": "cpu",
+        },
+        {
+            "label": "Critical Risk",
+            "value": f"{critical_risk_count:,}",
+            "sub": "Risk score 81–100",
+            "icon": "alert",
+            "tone": "danger",
+        },
+        {
+            "label": "Best Algorithm",
+            "value": best_algorithm,
+            "sub": f"F1 {metadata['best_f1']:.3f} · AUC {metadata['best_roc_auc']:.3f}",
+            "icon": "award",
+            "tone": "algo",
+        },
+    ]
+)
 
 # --- 8 Dashboard Tabs ---
 tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs(
@@ -275,10 +964,15 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs(
 
 # ==================== TAB 1: RAW LOGS ====================
 with tab1:
-    st.subheader("Raw Security Logs")
-    fcol1, fcol2, fcol3 = st.columns(3)
+    render_panel_header(
+        "Raw Security Logs",
+        "Standardized 11-column log feed enriched with Intelligent Risk Score and Risk Level.",
+        chip=f"{total_logs:,} entries",
+    )
+
+    fcol1, fcol2, fcol3 = st.columns([1.2, 1.0, 1.5])
     with fcol1:
-        user_filter = st.text_input("Filter by User ID", placeholder="e.g. USR001", key="raw_user_filter")
+        user_filter = st.text_input("Filter User ID", placeholder="e.g. USR001", key="raw_user_filter")
     with fcol2:
         event_options = ["All"] + sorted(df["event_type"].unique().tolist())
         event_filter = st.selectbox("Event Type", options=event_options, key="raw_event_filter")
@@ -301,20 +995,29 @@ with tab1:
         filtered_raw = filtered_raw[filtered_raw["risk_level"].isin(risk_filter)]
 
     display_raw_cols = EXPECTED_COLUMNS + ["risk_score", "risk_level"]
-    st.dataframe(filtered_raw[display_raw_cols], **STRETCH_KW, hide_index=True)
-    st.caption(f"Showing {len(filtered_raw):,} of {len(df):,} log entries")
+    st.dataframe(filtered_raw[display_raw_cols], **STRETCH_KW, hide_index=True, height=430)
 
-    csv_export = filtered_raw[EXPECTED_COLUMNS].to_csv(index=False).encode("utf-8")
-    st.download_button(
-        label="Download Filtered Logs (11-Column CSV)",
-        data=csv_export,
-        file_name="insider_threat_logs.csv",
-        mime="text/csv",
-    )
+    dl_col1, dl_col2 = st.columns([3, 1])
+    with dl_col1:
+        st.caption(f"Showing {len(filtered_raw):,} of {len(df):,} log records")
+    with dl_col2:
+        csv_export = filtered_raw[EXPECTED_COLUMNS].to_csv(index=False).encode("utf-8")
+        st.download_button(
+            label="Export 11-Column CSV",
+            data=csv_export,
+            file_name="insider_threat_logs.csv",
+            mime="text/csv",
+            **STRETCH_KW,
+        )
 
 # ==================== TAB 2: USER ACTIVITY SUMMARY ====================
 with tab2:
-    st.subheader("User Activity Summary")
+    render_panel_header(
+        "User Activity Summary",
+        "Per-user behavioral aggregates sorted by peak risk score and critical event count.",
+        chip=f"{len(user_summary):,} users",
+    )
+
     search_user = st.text_input("Search User ID", placeholder="e.g. USR012", key="summary_user_search")
     summary_view = user_summary.copy()
     if search_user.strip():
@@ -322,37 +1025,55 @@ with tab2:
             summary_view["user_id"].str.contains(search_user.strip(), case=False, na=False)
         ]
 
-    st.dataframe(summary_view, **STRETCH_KW, hide_index=True)
-    st.caption(f"Showing {len(summary_view):,} of {len(user_summary):,} users (sorted by highest risk)")
+    st.dataframe(summary_view, **STRETCH_KW, hide_index=True, height=460)
+    st.caption(f"Displaying {len(summary_view):,} of {len(user_summary):,} tracked accounts")
 
 # ==================== TAB 3: RULE-BASED FLAGS ====================
 with tab3:
-    st.subheader("Layer 1: Rule-Based Detection Flags")
-    st.markdown(
-        """
-        **Active Layer 1 Rules** (event is flagged if any condition matches):
-        - `failed_login_count >= 4`
-        - `data_transfer_mb >= 150`
-        - `file_access_count >= 60`
-        - `session_duration_minutes >= 300` **AND** `data_transfer_mb >= 80`
-        """
+    render_panel_header(
+        "Layer 1: Rule-Based Detection",
+        "Deterministic policy thresholds evaluated per event before ML scoring.",
+        chip=f"{rule_flags_count:,} flagged",
     )
 
     rule_breakdown_df = get_rule_breakdown(df)
-    rb_col1, rb_col2 = st.columns([1, 2])
-    with rb_col1:
-        st.dataframe(rule_breakdown_df, **STRETCH_KW, hide_index=True)
-    with rb_col2:
+    rb_left, rb_right = st.columns([1.15, 1.85])
+    with rb_left:
+        rule_rows_html = "".join(
+            f"""
+            <div class="kv-row">
+                <span class="kv-key">{html.escape(str(r['Rule']))}</span>
+                <span class="kv-val">{int(r['Flagged Events']):,}</span>
+            </div>
+            """
+            for _, r in rule_breakdown_df.iterrows()
+        )
+        st.markdown(
+            f"""
+            <div class="kv-card">
+                <div class="kv-row" style="background:#FAFAFA;">
+                    <span class="kv-key" style="color:#09090B;font-weight:600;">Active Policy Rule</span>
+                    <span class="kv-val" style="color:#71717A;">Hits</span>
+                </div>
+                {rule_rows_html}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with rb_right:
         fig_rules = px.bar(
             rule_breakdown_df,
             x="Flagged Events",
             y="Rule",
             orientation="h",
-            title="Rule Trigger Breakdown",
-            color="Flagged Events",
-            color_continuous_scale="OrRd",
+            title="Rule Trigger Distribution",
+            color_discrete_sequence=[ZINC_900],
+            text_auto=True,
         )
-        fig_rules.update_layout(height=280, yaxis={"categoryorder": "total ascending"})
+        fig_rules = style_plotly(fig_rules, height=265, show_legend=False)
+        fig_rules.update_layout(yaxis={"categoryorder": "total ascending", "title": ""})
+        fig_rules.update_xaxes(showgrid=True, gridcolor="#F4F4F5")
+        fig_rules.update_yaxes(showgrid=False)
         st.plotly_chart(fig_rules, **STRETCH_KW)
 
     flagged_rules_df = df[df["rule_flag"] == 1].sort_values("risk_score", ascending=False)
@@ -369,38 +1090,45 @@ with tab3:
             "risk_score",
             "risk_level",
         ]
-        st.dataframe(flagged_rules_df[rule_cols], **STRETCH_KW, hide_index=True)
-        st.caption(f"Total Layer 1 rule-flagged logs: {len(flagged_rules_df):,}")
+        st.dataframe(flagged_rules_df[rule_cols], **STRETCH_KW, hide_index=True, height=380)
     else:
-        st.success("No logs triggered Layer 1 rule thresholds.")
+        st.info("No logs triggered Layer 1 rule thresholds.")
 
 # ==================== TAB 4: ML ANOMALIES ====================
 with tab4:
-    st.subheader("Layer 2: Machine Learning Anomaly Detection")
-
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Selected Best Model", best_algorithm)
-    m2.metric("Best F1-Score (Test)", f"{metadata['best_f1']:.4f}")
-    m3.metric("Best ROC-AUC (Test)", f"{metadata['best_roc_auc']:.4f}")
-    m4.metric("ML Anomaly Rate", f"{(ml_anomalies_count / max(total_logs, 1)) * 100:.2f}%")
-
-    st.info(
-        f"**Training Setup:** 70% Train ({metadata['train_size']:,}) / 30% Test ({metadata['test_size']:,}) · "
-        f"**Label Source:** {metadata['label_source']} · **SMOTE:** {metadata['smote_note']} · "
-        f"**Artifacts Saved:** `artifacts/best_model.joblib`, `scaler.joblib`, `all_models.joblib`, `metadata.joblib`"
+    render_panel_header(
+        "Layer 2: Machine Learning Anomaly Detection",
+        "Unsupervised & boundary anomaly models calibrated with SMOTE on the 70% training split.",
+        chip=f"Selected: {best_algorithm}",
     )
 
-    # Layer 1 vs Layer 2 Overlap Breakdown
     both_flagged = int(((df["rule_flag"] == 1) & (df["ml_anomaly"] == 1)).sum())
     ml_only = int(((df["rule_flag"] == 0) & (df["ml_anomaly"] == 1)).sum())
     rule_only = int(((df["rule_flag"] == 1) & (df["ml_anomaly"] == 0)).sum())
     neither = int(((df["rule_flag"] == 0) & (df["ml_anomaly"] == 0)).sum())
 
-    ov1, ov2, ov3, ov4 = st.columns(4)
-    ov1.metric("Both Rule + ML Flagged", f"{both_flagged:,}")
-    ov2.metric("ML-Only Anomalies", f"{ml_only:,}")
-    ov3.metric("Rule-Only Flags", f"{rule_only:,}")
-    ov4.metric("Normal (Neither)", f"{neither:,}")
+    render_mini_stats(
+        [
+            ("Both Rule + ML Flagged", f"{both_flagged:,}", "Dual-layer confirmed", "#DC2626"),
+            ("ML-Only Anomalies", f"{ml_only:,}", "Subtle multi-feature hits", "#D97706"),
+            ("Rule-Only Flags", f"{rule_only:,}", "Policy threshold only", ZINC_700),
+            ("Normal (Neither)", f"{neither:,}", "Baseline behavior", "#047857"),
+        ]
+    )
+
+    st.markdown(
+        f"""
+        <div class="notice-bar">
+            <span>
+                <strong>Pipeline:</strong> 70% Train ({metadata['train_size']:,}) / 30% Test ({metadata['test_size']:,})
+                &nbsp;·&nbsp; <strong>Labels:</strong> {html.escape(metadata['label_source'])}
+                &nbsp;·&nbsp; <strong>SMOTE:</strong> {html.escape(metadata['smote_note'])}
+            </span>
+            <span class="mono-chip">artifacts/best_model.joblib</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     ml_flagged_df = df[df["ml_anomaly"] == 1].sort_values("ml_anomaly_score", ascending=False)
     if not ml_flagged_df.empty:
@@ -417,16 +1145,18 @@ with tab4:
             "risk_score",
             "risk_level",
         ]
-        st.dataframe(ml_flagged_df[ml_cols], **STRETCH_KW, hide_index=True)
-        st.caption(f"Total ML-detected anomalies: {len(ml_flagged_df):,}")
+        st.dataframe(ml_flagged_df[ml_cols], **STRETCH_KW, hide_index=True, height=400)
     else:
-        st.success("No anomalies flagged by the selected ML model.")
+        st.info("No anomalies flagged by the selected ML model.")
 
 # ==================== TAB 5: CHARTS ====================
 with tab5:
-    st.subheader("Risk Score & Behavioral Visualizations")
+    render_panel_header(
+        "Risk Score & Behavioral Charts",
+        "Distribution of 0–100 Intelligent Risk Scores and interactive feature-space scatter analysis.",
+        chip="4 Numeric Features",
+    )
 
-    # 1. Risk Score Histogram
     fig_hist = px.histogram(
         df,
         x="risk_score",
@@ -434,23 +1164,25 @@ with tab5:
         color="risk_level",
         category_orders={"risk_level": RISK_LEVEL_ORDER},
         color_discrete_map=RISK_COLORS,
-        title="Risk Score Distribution Histogram (0–100)",
-        labels={"risk_score": "Intelligent Risk Score", "count": "Log Count", "risk_level": "Risk Level"},
+        title="Intelligent Risk Score Histogram (0–100)",
+        labels={"risk_score": "Risk Score", "count": "Events", "risk_level": "Risk Level"},
     )
-    for boundary, label in [(30, "Medium (31)"), (60, "High (61)"), (80, "Critical (81)")]:
+    fig_hist = style_plotly(fig_hist, height=370, show_legend=True)
+    fig_hist.update_layout(barmode="stack")
+    for boundary, label in [(30, "Medium 31"), (60, "High 61"), (80, "Critical 81")]:
         fig_hist.add_vline(
             x=boundary,
-            line_dash="dash",
-            line_color="gray",
+            line_dash="dot",
+            line_color=ZINC_500,
+            line_width=1.2,
             annotation_text=label,
             annotation_position="top",
+            annotation_font={"size": 10.5, "color": ZINC_500},
         )
-    fig_hist.update_layout(height=420, barmode="stack")
     st.plotly_chart(fig_hist, **STRETCH_KW)
 
-    st.divider()
+    st.markdown('<div style="border-top:1px solid #E4E4E7; margin:16px 0;"></div>', unsafe_allow_html=True)
 
-    # 2. Behavioral Scatter Plot
     sc1, sc2, sc3 = st.columns(3)
     with sc1:
         x_feat = st.selectbox("X-Axis Feature", options=NUMERIC_FEATURES, index=3, key="scatter_x")
@@ -458,7 +1190,7 @@ with tab5:
         y_feat = st.selectbox("Y-Axis Feature", options=NUMERIC_FEATURES, index=0, key="scatter_y")
     with sc3:
         color_by = st.selectbox(
-            "Color Points By",
+            "Color Encoding",
             options=["risk_level", "ml_anomaly", "rule_flag"],
             index=0,
             key="scatter_color",
@@ -467,22 +1199,17 @@ with tab5:
     scatter_df = df.copy()
     if color_by in ("ml_anomaly", "rule_flag"):
         scatter_df[color_by] = scatter_df[color_by].map({0: "Normal (0)", 1: "Flagged (1)"})
-        color_map = {"Normal (0)": "#3498db", "Flagged (1)": "#e74c3c"}
+        color_map = {"Normal (0)": ZINC_300, "Flagged (1)": "#DC2626"}
         cat_orders = None
     else:
         color_map = RISK_COLORS
         cat_orders = {"risk_level": RISK_LEVEL_ORDER}
 
-    # Subsample slightly if > 6000 rows so browser rendering stays silky smooth in VirtualBox
     if len(scatter_df) > 6000:
+        high_crit = scatter_df[scatter_df["risk_level"].isin(["High", "Critical"])]
+        other = scatter_df[~scatter_df["risk_level"].isin(["High", "Critical"])]
         scatter_plot_df = pd.concat(
-            [
-                scatter_df[scatter_df["risk_level"].isin(["High", "Critical"])],
-                scatter_df[~scatter_df["risk_level"].isin(["High", "Critical"])].sample(
-                    n=min(4000, int((~scatter_df["risk_level"].isin(["High", "Critical"])).sum())),
-                    random_state=42,
-                ),
-            ]
+            [high_crit, other.sample(n=min(3500, len(other)), random_state=42)]
         )
     else:
         scatter_plot_df = scatter_df
@@ -493,7 +1220,7 @@ with tab5:
         y=y_feat,
         color=color_by,
         size="risk_score",
-        size_max=16,
+        size_max=14,
         opacity=0.72,
         category_orders=cat_orders,
         color_discrete_map=color_map,
@@ -505,35 +1232,56 @@ with tab5:
             "risk_score",
             "rule_reasons",
         ],
-        title=f"Behavioral Scatter Plot: {x_feat} vs {y_feat}",
+        title=f"Behavioral Scatter Plot — {x_feat} vs {y_feat}",
     )
-    fig_scatter.update_layout(height=480)
+    fig_scatter = style_plotly(fig_scatter, height=430, show_legend=True)
+    fig_scatter.update_xaxes(showgrid=True, gridcolor="#F4F4F5")
     st.plotly_chart(fig_scatter, **STRETCH_KW)
 
 # ==================== TAB 6: EDA ====================
 with tab6:
-    st.subheader("Exploratory Data Analysis (EDA)")
+    render_panel_header(
+        "Exploratory Data Analysis (EDA)",
+        "Schema integrity, missingness audit, summary statistics, and SMOTE class balancing.",
+        chip="Training-Only SMOTE",
+    )
 
     shape, missing_df, stats_df = compute_eda_summary(df)
-    e1, e2, e3, e4 = st.columns(4)
-    e1.metric("Rows", f"{shape[0]:,}")
-    e2.metric("Schema Columns", f"{shape[1]}")
-    e3.metric("Total Missing Cells", f"{int(missing_df['Missing Count'].sum()):,}")
-    e4.metric("Unique Log Sources", f"{df['log_source'].nunique()}")
+    cb = metadata["class_balance"]
+    orig_anom_pct = (cb["full_anomaly"] / max(cb["full_normal"] + cb["full_anomaly"], 1)) * 100
 
-    eda_left, eda_right = st.columns(2)
+    render_mini_stats(
+        [
+            ("Dataset Shape", f"{shape[0]:,} × {shape[1]}", "Rows × schema columns", ""),
+            ("Missing Cells", f"{int(missing_df['Missing Count'].sum()):,}", "Post-cleaning audit", "#047857"),
+            ("Original Anomaly Ratio", f"{orig_anom_pct:.2f}%", f"{cb['full_anomaly']:,} anomalous rows", "#D97706"),
+            ("Train After SMOTE", f"{cb['train_after_normal']:,} / {cb['train_after_anomaly']:,}", "Normal / Anomaly", ""),
+        ]
+    )
+
+    eda_left, eda_right = st.columns([1.05, 1.35])
     with eda_left:
-        st.markdown("#### Missing Values & Data Types")
-        st.dataframe(missing_df, **STRETCH_KW, hide_index=True)
+        st.markdown("**Missing Values & Column Profile**")
+        st.dataframe(missing_df, **STRETCH_KW, hide_index=True, height=340)
 
     with eda_right:
-        st.markdown("#### Descriptive Statistics (4 ML Numeric Features)")
-        st.dataframe(stats_df, **STRETCH_KW, hide_index=True)
+        st.markdown("**Descriptive Statistics (4 ML Numeric Features)**")
+        st.dataframe(stats_df, **STRETCH_KW, hide_index=True, height=200)
 
-    st.divider()
-    st.markdown("#### Class Balance (Original vs SMOTE on Training Set)")
+        corr = df[NUMERIC_FEATURES].corr().round(2)
+        fig_corr = px.imshow(
+            corr,
+            text_auto=True,
+            color_continuous_scale=[[0.0, "#F4F4F5"], [0.5, "#FFFFFF"], [1.0, "#18181B"]],
+            zmin=-1,
+            zmax=1,
+            title="Feature Correlation Matrix",
+        )
+        fig_corr = style_plotly(fig_corr, height=270, show_legend=False)
+        fig_corr.update_layout(coloraxis_showscale=False)
+        fig_corr.update_yaxes(showgrid=False)
+        st.plotly_chart(fig_corr, **STRETCH_KW)
 
-    cb = metadata["class_balance"]
     balance_df = pd.DataFrame(
         [
             {"Stage": "Full Dataset", "Class": "Normal (0)", "Count": cb["full_normal"]},
@@ -542,50 +1290,48 @@ with tab6:
             {"Stage": "Train (Before SMOTE)", "Class": "Anomaly (1)", "Count": cb["train_before_anomaly"]},
             {"Stage": "Train (After SMOTE)", "Class": "Normal (0)", "Count": cb["train_after_normal"]},
             {"Stage": "Train (After SMOTE)", "Class": "Anomaly (1)", "Count": cb["train_after_anomaly"]},
-            {"Stage": "Test Set (30% Untouched)", "Class": "Normal (0)", "Count": cb["test_normal"]},
-            {"Stage": "Test Set (30% Untouched)", "Class": "Anomaly (1)", "Count": cb["test_anomaly"]},
+            {"Stage": "Test Set (30% Held Out)", "Class": "Normal (0)", "Count": cb["test_normal"]},
+            {"Stage": "Test Set (30% Held Out)", "Class": "Anomaly (1)", "Count": cb["test_anomaly"]},
         ]
     )
-
-    cb_col1, cb_col2 = st.columns([2, 1])
-    with cb_col1:
-        fig_bal = px.bar(
-            balance_df,
-            x="Stage",
-            y="Count",
-            color="Class",
-            barmode="group",
-            color_discrete_map={"Normal (0)": "#3498db", "Anomaly (1)": "#e74c3c"},
-            title="Class Balance Across Split & SMOTE Resampling",
-            text_auto=True,
-        )
-        fig_bal.update_layout(height=360)
-        st.plotly_chart(fig_bal, **STRETCH_KW)
-    with cb_col2:
-        corr = df[NUMERIC_FEATURES].corr().round(2)
-        fig_corr = px.imshow(
-            corr,
-            text_auto=True,
-            color_continuous_scale="RdBu_r",
-            zmin=-1,
-            zmax=1,
-            title="Feature Correlation Matrix",
-        )
-        fig_corr.update_layout(height=360)
-        st.plotly_chart(fig_corr, **STRETCH_KW)
+    fig_bal = px.bar(
+        balance_df,
+        x="Stage",
+        y="Count",
+        color="Class",
+        barmode="group",
+        color_discrete_map={"Normal (0)": ZINC_900, "Anomaly (1)": "#10B981"},
+        title="Class Balance Across 70/30 Split & SMOTE Resampling",
+        text_auto=True,
+    )
+    fig_bal = style_plotly(fig_bal, height=340, show_legend=True)
+    st.plotly_chart(fig_bal, **STRETCH_KW)
 
 # ==================== TAB 7: MODEL COMPARISON ====================
 with tab7:
-    st.subheader("Machine Learning Model Comparison (30% Test Set)")
+    render_panel_header(
+        "Model Comparison & Selection",
+        "Evaluated strictly on the untouched 30% test split. Best model auto-selected by F1 & ROC-AUC.",
+        chip=f"Winner: {best_algorithm}",
+    )
 
-    st.success(
-        f"**Auto-Selected Best Algorithm:** {best_algorithm} "
-        f"(F1-Score: **{metadata['best_f1']:.4f}**, ROC-AUC: **{metadata['best_roc_auc']:.4f}**)"
+    st.markdown(
+        f"""
+        <div class="notice-bar">
+            <span>
+                <strong>Auto-Selected Model:</strong> {html.escape(best_algorithm)}
+                &nbsp;·&nbsp; <strong>F1-Score:</strong> {metadata['best_f1']:.4f}
+                &nbsp;·&nbsp; <strong>ROC-AUC:</strong> {metadata['best_roc_auc']:.4f}
+            </span>
+            <span class="mono-chip">Saved via joblib → artifacts/</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     st.dataframe(comparison_df, **STRETCH_KW, hide_index=True)
 
-    mc_left, mc_right = st.columns(2)
+    mc_left, mc_right = st.columns([1.3, 1.0])
     with mc_left:
         melted = comparison_df.melt(
             id_vars=["Algorithm"],
@@ -599,17 +1345,18 @@ with tab7:
             y="Score",
             color="Metric",
             barmode="group",
-            range_y=[0, 1.05],
-            title="3-Algorithm Performance Comparison",
+            range_y=[0, 1.08],
+            color_discrete_sequence=CHART_PALETTE,
+            title="3-Algorithm Metric Comparison (Test Set)",
             text_auto=".2f",
         )
-        fig_comp.update_layout(height=420)
+        fig_comp = style_plotly(fig_comp, height=400, show_legend=True)
         st.plotly_chart(fig_comp, **STRETCH_KW)
 
     with mc_right:
         algo_names = comparison_df["Algorithm"].tolist()
         selected_cm_algo = st.selectbox(
-            "Inspect Confusion Matrix for Algorithm",
+            "Confusion Matrix Algorithm",
             options=algo_names,
             index=0,
             key="cm_algo_select",
@@ -618,14 +1365,13 @@ with tab7:
         fig_cm = render_confusion_matrix_figure(cm, selected_cm_algo)
         st.plotly_chart(fig_cm, **STRETCH_KW)
 
-    st.caption(
-        "Saved joblib artifacts in `artifacts/`: "
-        + ", ".join(os.path.basename(p) for p in ml_report["artifact_paths"].values())
-    )
-
 # ==================== TAB 8: INTELLIGENT RISK RANKING ====================
 with tab8:
-    st.subheader("Intelligent Risk Ranking & Prioritization")
+    render_panel_header(
+        "Intelligent Risk Ranking",
+        "Unified 0–100 threat prioritization combining Layer 1 rules, Layer 2 ML anomalies, and normalized metrics.",
+        chip="Low ≤30 · Med 31–60 · High 61–80 · Crit 81–100",
+    )
 
     risk_counts = (
         df["risk_level"]
@@ -634,12 +1380,16 @@ with tab8:
         .reset_index()
     )
     risk_counts.columns = ["Risk Level", "Count"]
+    cnt_map = dict(zip(risk_counts["Risk Level"], risk_counts["Count"]))
 
-    r1, r2, r3, r4 = st.columns(4)
-    r1.metric("Low (≤30)", f"{int(risk_counts.loc[risk_counts['Risk Level'] == 'Low', 'Count'].iloc[0]):,}")
-    r2.metric("Medium (31–60)", f"{int(risk_counts.loc[risk_counts['Risk Level'] == 'Medium', 'Count'].iloc[0]):,}")
-    r3.metric("High (61–80)", f"{int(risk_counts.loc[risk_counts['Risk Level'] == 'High', 'Count'].iloc[0]):,}")
-    r4.metric("Critical (81–100)", f"{int(risk_counts.loc[risk_counts['Risk Level'] == 'Critical', 'Count'].iloc[0]):,}")
+    render_mini_stats(
+        [
+            ("Low Risk (0–30)", f"{int(cnt_map['Low']):,}", f"{cnt_map['Low'] / max(total_logs, 1) * 100:.1f}% of events", "#047857"),
+            ("Medium Risk (31–60)", f"{int(cnt_map['Medium']):,}", f"{cnt_map['Medium'] / max(total_logs, 1) * 100:.1f}% of events", "#B45309"),
+            ("High Risk (61–80)", f"{int(cnt_map['High']):,}", f"{cnt_map['High'] / max(total_logs, 1) * 100:.1f}% of events", "#C2410C"),
+            ("Critical Risk (81–100)", f"{int(cnt_map['Critical']):,}", f"{cnt_map['Critical'] / max(total_logs, 1) * 100:.1f}% of events", "#DC2626"),
+        ]
+    )
 
     dist_col1, dist_col2 = st.columns(2)
     with dist_col1:
@@ -650,10 +1400,10 @@ with tab8:
             color="Risk Level",
             color_discrete_map=RISK_COLORS,
             category_orders={"Risk Level": RISK_LEVEL_ORDER},
-            title="Risk Level Distribution (Count)",
+            title="Risk Level Distribution",
             text_auto=True,
         )
-        fig_dist.update_layout(height=360, showlegend=False)
+        fig_dist = style_plotly(fig_dist, height=340, show_legend=False)
         st.plotly_chart(fig_dist, **STRETCH_KW)
 
     with dist_col2:
@@ -663,19 +1413,20 @@ with tab8:
             x="user_risk_index",
             y="user_id",
             orientation="h",
-            color="max_risk_score",
-            color_continuous_scale="Reds",
-            title="Top 10 Riskiest Users (User Risk Index)",
-            labels={"user_risk_index": "User Risk Index", "user_id": "User ID"},
+            color_discrete_sequence=[ZINC_900],
+            title="Top 10 Riskiest Users (Risk Index)",
+            labels={"user_risk_index": "Risk Index", "user_id": ""},
             text_auto=".1f",
         )
-        fig_top_users.update_layout(height=360)
+        fig_top_users = style_plotly(fig_top_users, height=340, show_legend=False)
+        fig_top_users.update_xaxes(showgrid=True, gridcolor="#F4F4F5")
+        fig_top_users.update_yaxes(showgrid=False)
         st.plotly_chart(fig_top_users, **STRETCH_KW)
 
-    st.markdown("#### Top 10 Riskiest Users")
-    st.dataframe(top_10_users, **STRETCH_KW, hide_index=True)
+    st.markdown("**Top 10 Riskiest Users**")
+    st.dataframe(top_10_users, **STRETCH_KW, hide_index=True, height=320)
 
-    st.markdown("#### Top 100 High-Risk Events")
+    st.markdown("**Top 100 High-Risk Events**")
     top_100_events = df.sort_values(
         by=["risk_score", "ml_anomaly_score"],
         ascending=False,
@@ -696,10 +1447,14 @@ with tab8:
         "destination",
         "rule_reasons",
     ]
-    st.dataframe(top_100_events[top_event_cols], **STRETCH_KW, hide_index=True)
+    st.dataframe(top_100_events[top_event_cols], **STRETCH_KW, hide_index=True, height=400)
 
-st.divider()
-st.caption(
-    "An Intelligent System for Insider Threat Detection Using Machine Learning | "
-    "Streamlit · Scikit-learn · Imbalanced-learn (SMOTE) · Plotly"
+st.markdown(
+    """
+    <div class="app-footer">
+        <span>An Intelligent System for Insider Threat Detection Using Machine Learning</span>
+        <span>Streamlit · Scikit-learn · Imbalanced-learn (SMOTE) · Plotly</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
