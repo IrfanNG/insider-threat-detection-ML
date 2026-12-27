@@ -463,13 +463,14 @@ def inject_design_system(sidebar_collapsed: bool) -> None:
             color: var(--fg);
             font-weight: 600;
         }}
-        .console-title {{
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--fg);
-            letter-spacing: -0.025em;
-            margin: 0;
-            line-height: 1.25;
+        div.console-header h1.console-title {{
+            font-size: 19px !important;
+            font-weight: 700 !important;
+            color: var(--fg) !important;
+            letter-spacing: -0.025em !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            line-height: 1.25 !important;
         }}
         .console-sub {{
             font-size: 12.5px;
@@ -667,22 +668,22 @@ def inject_design_system(sidebar_collapsed: bool) -> None:
         table.dt {{
             width: 100%;
             border-collapse: collapse;
-            font-size: 12.5px;
+            font-size: 12px;
             text-align: left;
         }}
         table.dt thead th {{
             background: #FAFAFA;
             color: #71717A;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            padding: 10px 12px;
+            padding: 9px 9px;
             border-bottom: 1px solid var(--border);
             white-space: nowrap;
         }}
         table.dt tbody td {{
-            padding: 9px 12px;
+            padding: 8px 9px;
             border-bottom: 1px solid #F4F4F5;
             color: #18181B;
             vertical-align: middle;
@@ -736,8 +737,8 @@ def inject_design_system(sidebar_collapsed: bool) -> None:
             gap: 8px;
         }}
         .risk-bar-bg {{
-            width: 54px;
-            height: 6px;
+            width: 40px;
+            height: 5px;
             background: #F4F4F5;
             border-radius: 999px;
             overflow: hidden;
