@@ -532,50 +532,63 @@ def inject_design_system() -> None:
             border-color: #D4D4D8 !important;
         }
 
-        /* Sidebar navigation buttons (shadcn-admin style) */
-        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button {
+        /* Sidebar navigation buttons (shadcn-admin style, flush-left & compact) */
+        section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+            gap: 0.25rem !important;
+        }
+        section[data-testid="stSidebar"] .stButton > button {
+            display: flex !important;
             justify-content: flex-start !important;
             text-align: left !important;
             border-radius: 6px !important;
-            padding: 0.36rem 0.65rem !important;
+            padding: 0.32rem 0.65rem !important;
             font-size: 13px !important;
-            min-height: 34px !important;
+            min-height: 33px !important;
             box-shadow: none !important;
         }
-        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[kind="secondary"],
-        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[data-testid="stBaseButton-secondary"] {
+        section[data-testid="stSidebar"] .stButton > button > div,
+        section[data-testid="stSidebar"] .stButton > button p {
+            width: 100% !important;
+            text-align: left !important;
+        }
+        section[data-testid="stSidebar"] .stButton > button[kind="secondary"],
+        section[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-secondary"] {
             background-color: transparent !important;
             border: 1px solid transparent !important;
             color: #52525B !important;
             font-weight: 500 !important;
         }
-        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[kind="secondary"]:hover,
-        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[data-testid="stBaseButton-secondary"]:hover {
+        section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover,
+        section[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-secondary"]:hover {
             background-color: #F4F4F5 !important;
             color: #09090B !important;
         }
-        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[kind="primary"],
-        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[data-testid="stBaseButton-primary"] {
+        section[data-testid="stSidebar"] .stButton > button[kind="primary"],
+        section[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] {
             background-color: #EFEFF2 !important;
             border: 1px solid #E4E4E7 !important;
             color: #09090B !important;
             font-weight: 600 !important;
         }
-        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[kind="primary"]:hover,
-        section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] > div.stElementContainer button[data-testid="stBaseButton-primary"]:hover {
+        section[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover,
+        section[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"]:hover {
             background-color: #E4E4E7 !important;
             color: #09090B !important;
         }
 
-        /* Restore crisp action buttons inside Sidebar Data Source expander */
+        /* Restore centered solid action buttons inside Sidebar Data Source expander */
         section[data-testid="stSidebar"] [data-testid="stExpander"] {
             background: #FFFFFF !important;
             border: 1px solid var(--border) !important;
             border-radius: var(--radius) !important;
-            margin-top: 12px !important;
+            margin-top: 10px !important;
         }
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[kind="primary"],
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-primary"] {
+        section[data-testid="stSidebar"] [data-testid="stExpander"] .stButton > button > div,
+        section[data-testid="stSidebar"] [data-testid="stExpander"] .stButton > button p {
+            text-align: center !important;
+        }
+        section[data-testid="stSidebar"] [data-testid="stExpander"] .stButton > button[kind="primary"],
+        section[data-testid="stSidebar"] [data-testid="stExpander"] .stButton > button[data-testid="stBaseButton-primary"] {
             justify-content: center !important;
             text-align: center !important;
             background-color: #18181B !important;
@@ -584,14 +597,14 @@ def inject_design_system() -> None:
             font-weight: 500 !important;
             font-size: 12.5px !important;
         }
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[kind="primary"]:hover,
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-primary"]:hover {
+        section[data-testid="stSidebar"] [data-testid="stExpander"] .stButton > button[kind="primary"]:hover,
+        section[data-testid="stSidebar"] [data-testid="stExpander"] .stButton > button[data-testid="stBaseButton-primary"]:hover {
             background-color: #27272A !important;
             border-color: #27272A !important;
             color: #FAFAFA !important;
         }
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[kind="secondary"],
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-secondary"] {
+        section[data-testid="stSidebar"] [data-testid="stExpander"] .stButton > button[kind="secondary"],
+        section[data-testid="stSidebar"] [data-testid="stExpander"] .stButton > button[data-testid="stBaseButton-secondary"] {
             justify-content: center !important;
             text-align: center !important;
             background-color: #FFFFFF !important;
@@ -600,8 +613,8 @@ def inject_design_system() -> None:
             font-weight: 500 !important;
             font-size: 12.5px !important;
         }
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[kind="secondary"]:hover,
-        section[data-testid="stSidebar"] [data-testid="stExpander"] button[data-testid="stBaseButton-secondary"]:hover {
+        section[data-testid="stSidebar"] [data-testid="stExpander"] .stButton > button[kind="secondary"]:hover,
+        section[data-testid="stSidebar"] [data-testid="stExpander"] .stButton > button[data-testid="stBaseButton-secondary"]:hover {
             background-color: #F4F4F5 !important;
             border-color: #D4D4D8 !important;
         }
