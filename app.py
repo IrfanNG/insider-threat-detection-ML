@@ -626,12 +626,17 @@ def inject_design_system() -> None:
             text-transform: uppercase;
             letter-spacing: 0.06em;
             color: #A1A1AA;
-            margin: 8px 0 0 0;
-            padding: 0 0 0 10px;
-            line-height: 1.6;
+            margin: 0 !important;
+            padding: 8px 0 2px 10px;
+            line-height: 1.3;
+            display: block;
         }
-        section[data-testid="stSidebar"] .stMarkdown {
-            margin-bottom: 0 !important;
+        section[data-testid="stSidebar"] .stMarkdown,
+        section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
         }
 
         /* Clean dataframe frame */
