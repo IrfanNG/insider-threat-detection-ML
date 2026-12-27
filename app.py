@@ -197,10 +197,11 @@ def inject_design_system() -> None:
         }
         .sidebar-status-row {
             display: flex;
-            align-items: center;
+            align-items: baseline;
             justify-content: space-between;
+            gap: 10px;
             font-size: 11.5px;
-            padding: 4px 0;
+            padding: 5px 0;
             border-bottom: 1px solid #F4F4F5;
         }
         .sidebar-status-row:last-child {
@@ -209,12 +210,17 @@ def inject_design_system() -> None:
         }
         .sidebar-status-k {
             color: var(--muted-fg);
+            flex-shrink: 0;
         }
         .sidebar-status-v {
             color: var(--fg);
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             font-weight: 500;
+            text-align: right;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         /* Page header */
@@ -606,16 +612,14 @@ def render_kpi_grid(cards: List[Dict[str, str]]) -> None:
             val_cls += " kpi-value-algo"
 
         items_html.append(
-            f"""
-            <div class="kpi-card">
-                <div class="kpi-top">
-                    <span class="kpi-label">{html.escape(c['label'])}</span>
-                    <span class="kpi-icon">{ICONS[c['icon']]}</span>
-                </div>
-                <div class="{val_cls}" title="{html.escape(c['value'])}">{html.escape(c['value'])}</div>
-                <div class="kpi-sub">{html.escape(c['sub'])}</div>
-            </div>
-            """
+            f'<div class="kpi-card">'
+            f'<div class="kpi-top">'
+            f'<span class="kpi-label">{html.escape(c["label"])}</span>'
+            f'<span class="kpi-icon">{ICONS[c["icon"]]}</span>'
+            f'</div>'
+            f'<div class="{val_cls}" title="{html.escape(c["value"])}">{html.escape(c["value"])}</div>'
+            f'<div class="kpi-sub">{html.escape(c["sub"])}</div>'
+            f'</div>'
         )
     st.markdown(f'<div class="kpi-grid">{"".join(items_html)}</div>', unsafe_allow_html=True)
 
@@ -626,13 +630,11 @@ def render_mini_stats(items: List[Tuple[str, str, str, str]]) -> None:
     for label, value, sub, color in items:
         style_attr = f' style="color:{color};"' if color else ""
         cards_html.append(
-            f"""
-            <div class="mini-card">
-                <div class="mini-label">{html.escape(label)}</div>
-                <div class="mini-val"{style_attr}>{html.escape(value)}</div>
-                <div class="mini-sub">{html.escape(sub)}</div>
-            </div>
-            """
+            f'<div class="mini-card">'
+            f'<div class="mini-label">{html.escape(label)}</div>'
+            f'<div class="mini-val"{style_attr}>{html.escape(value)}</div>'
+            f'<div class="mini-sub">{html.escape(sub)}</div>'
+            f'</div>'
         )
     st.markdown(f'<div class="mini-grid-4">{"".join(cards_html)}</div>', unsafe_allow_html=True)
 
@@ -642,15 +644,7 @@ def render_panel_header(title: str, desc: str = "", chip: str = "") -> None:
     chip_html = f'<span class="mono-chip">{html.escape(chip)}</span>' if chip else ""
     desc_html = f'<p class="panel-desc">{html.escape(desc)}</p>' if desc else ""
     st.markdown(
-        f"""
-        <div class="panel-header">
-            <div>
-                <h3 class="panel-title">{html.escape(title)}</h3>
-                {desc_html}
-            </div>
-            {chip_html}
-        </div>
-        """,
+        f'<div class="panel-header"><div><h3 class="panel-title">{html.escape(title)}</h3>{desc_html}</div>{chip_html}</div>',
         unsafe_allow_html=True,
     )
 
@@ -712,16 +706,12 @@ uploader_key = st.session_state.get("uploader_key", 0)
 
 with st.sidebar:
     st.markdown(
-        f"""
-        <div class="sidebar-brand">
-            <div class="sidebar-brand-icon">{ICONS['shield']}</div>
-            <div>
-                <div class="sidebar-brand-title">Insider Threat ML</div>
-                <div class="sidebar-brand-sub">Dual-Layer Security Console</div>
-            </div>
-        </div>
-        <div class="sidebar-section-label">Data Source</div>
-        """,
+        f'<div class="sidebar-brand">'
+        f'<div class="sidebar-brand-icon">{ICONS["shield"]}</div>'
+        f'<div><div class="sidebar-brand-title">Insider Threat ML</div>'
+        f'<div class="sidebar-brand-sub">Dual-Layer Security Console</div></div>'
+        f'</div>'
+        f'<div class="sidebar-section-label">Data Source</div>',
         unsafe_allow_html=True,
     )
 
@@ -820,28 +810,15 @@ with st.sidebar:
 
     if st.session_state.get("data_loaded"):
         meta_sb = st.session_state["ml_report"]["metadata"]
+        smote_txt = "Applied" if meta_sb["smote_applied"] else "Skipped"
         st.markdown(
-            f"""
-            <div class="sidebar-status-card">
-                <div class="sidebar-section-label" style="margin-top:0;">Active Run</div>
-                <div class="sidebar-status-row">
-                    <span class="sidebar-status-k">Dataset</span>
-                    <span class="sidebar-status-v">{html.escape(st.session_state['source_label'])}</span>
-                </div>
-                <div class="sidebar-status-row">
-                    <span class="sidebar-status-k">Split</span>
-                    <span class="sidebar-status-v">70% / 30%</span>
-                </div>
-                <div class="sidebar-status-row">
-                    <span class="sidebar-status-k">SMOTE</span>
-                    <span class="sidebar-status-v">{'Applied' if meta_sb['smote_applied'] else 'Skipped'}</span>
-                </div>
-                <div class="sidebar-status-row">
-                    <span class="sidebar-status-k">Artifacts</span>
-                    <span class="sidebar-status-v">artifacts/*.joblib</span>
-                </div>
-            </div>
-            """,
+            f'<div class="sidebar-status-card">'
+            f'<div class="sidebar-section-label" style="margin-top:0;">Active Run</div>'
+            f'<div class="sidebar-status-row"><span class="sidebar-status-k">Dataset</span><span class="sidebar-status-v" title="{html.escape(st.session_state["source_label"])}">{html.escape(st.session_state["source_label"])}</span></div>'
+            f'<div class="sidebar-status-row"><span class="sidebar-status-k">Split</span><span class="sidebar-status-v">70% / 30%</span></div>'
+            f'<div class="sidebar-status-row"><span class="sidebar-status-k">SMOTE</span><span class="sidebar-status-v">{smote_txt}</span></div>'
+            f'<div class="sidebar-status-row"><span class="sidebar-status-k">Artifacts</span><span class="sidebar-status-v">artifacts/*.joblib</span></div>'
+            f'</div>',
             unsafe_allow_html=True,
         )
 
@@ -886,20 +863,13 @@ best_algorithm = str(ml_report["best_algorithm"])
 
 # --- Page Header ---
 st.markdown(
-    f"""
-    <div class="page-header">
-        <div>
-            <h1 class="page-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>
-            <p class="page-subtitle">
-                Dual-layer SIEM analytics — Rule-Based Layer 1, SMOTE-balanced ML Layer 2, and 0–100 Intelligent Risk Scoring.
-            </p>
-        </div>
-        <div class="header-chips">
-            <span class="mono-chip"><span class="dot-live"></span> {html.escape(st.session_state['source_label'])}</span>
-            <span class="mono-chip mono-chip-dark">Best: {html.escape(best_algorithm)}</span>
-        </div>
-    </div>
-    """,
+    f'<div class="page-header">'
+    f'<div><h1 class="page-title">An Intelligent System for Insider Threat Detection Using Machine Learning</h1>'
+    f'<p class="page-subtitle">Dual-layer SIEM analytics — Rule-Based Layer 1, SMOTE-balanced ML Layer 2, and 0–100 Intelligent Risk Scoring.</p></div>'
+    f'<div class="header-chips">'
+    f'<span class="mono-chip"><span class="dot-live"></span> {html.escape(st.session_state["source_label"])}</span>'
+    f'<span class="mono-chip mono-chip-dark">Best: {html.escape(best_algorithm)}</span>'
+    f'</div></div>',
     unsafe_allow_html=True,
 )
 
@@ -1040,24 +1010,20 @@ with tab3:
     rb_left, rb_right = st.columns([1.15, 1.85])
     with rb_left:
         rule_rows_html = "".join(
-            f"""
-            <div class="kv-row">
-                <span class="kv-key">{html.escape(str(r['Rule']))}</span>
-                <span class="kv-val">{int(r['Flagged Events']):,}</span>
-            </div>
-            """
+            f'<div class="kv-row">'
+            f'<span class="kv-key">{html.escape(str(r["Rule"]))}</span>'
+            f'<span class="kv-val">{int(r["Flagged Events"]):,}</span>'
+            f'</div>'
             for _, r in rule_breakdown_df.iterrows()
         )
         st.markdown(
-            f"""
-            <div class="kv-card">
-                <div class="kv-row" style="background:#FAFAFA;">
-                    <span class="kv-key" style="color:#09090B;font-weight:600;">Active Policy Rule</span>
-                    <span class="kv-val" style="color:#71717A;">Hits</span>
-                </div>
-                {rule_rows_html}
-            </div>
-            """,
+            f'<div class="kv-card">'
+            f'<div class="kv-row" style="background:#FAFAFA;">'
+            f'<span class="kv-key" style="color:#09090B;font-weight:600;">Active Policy Rule</span>'
+            f'<span class="kv-val" style="color:#71717A;">Hits</span>'
+            f'</div>'
+            f'{rule_rows_html}'
+            f'</div>',
             unsafe_allow_html=True,
         )
     with rb_right:
@@ -1117,16 +1083,11 @@ with tab4:
     )
 
     st.markdown(
-        f"""
-        <div class="notice-bar">
-            <span>
-                <strong>Pipeline:</strong> 70% Train ({metadata['train_size']:,}) / 30% Test ({metadata['test_size']:,})
-                &nbsp;·&nbsp; <strong>Labels:</strong> {html.escape(metadata['label_source'])}
-                &nbsp;·&nbsp; <strong>SMOTE:</strong> {html.escape(metadata['smote_note'])}
-            </span>
-            <span class="mono-chip">artifacts/best_model.joblib</span>
-        </div>
-        """,
+        f'<div class="notice-bar">'
+        f'<span><strong>Pipeline:</strong> 70% Train ({metadata["train_size"]:,}) / 30% Test ({metadata["test_size"]:,})'
+        f' &middot; <strong>Labels:</strong> {html.escape(metadata["label_source"])}'
+        f' &middot; <strong>SMOTE:</strong> {html.escape(metadata["smote_note"])}</span>'
+        f'<span class="mono-chip">artifacts/best_model.joblib</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -1316,16 +1277,11 @@ with tab7:
     )
 
     st.markdown(
-        f"""
-        <div class="notice-bar">
-            <span>
-                <strong>Auto-Selected Model:</strong> {html.escape(best_algorithm)}
-                &nbsp;·&nbsp; <strong>F1-Score:</strong> {metadata['best_f1']:.4f}
-                &nbsp;·&nbsp; <strong>ROC-AUC:</strong> {metadata['best_roc_auc']:.4f}
-            </span>
-            <span class="mono-chip">Saved via joblib → artifacts/</span>
-        </div>
-        """,
+        f'<div class="notice-bar">'
+        f'<span><strong>Auto-Selected Model:</strong> {html.escape(best_algorithm)}'
+        f' &middot; <strong>F1-Score:</strong> {metadata["best_f1"]:.4f}'
+        f' &middot; <strong>ROC-AUC:</strong> {metadata["best_roc_auc"]:.4f}</span>'
+        f'<span class="mono-chip">Saved via joblib &rarr; artifacts/</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -1450,11 +1406,9 @@ with tab8:
     st.dataframe(top_100_events[top_event_cols], **STRETCH_KW, hide_index=True, height=400)
 
 st.markdown(
-    """
-    <div class="app-footer">
-        <span>An Intelligent System for Insider Threat Detection Using Machine Learning</span>
-        <span>Streamlit · Scikit-learn · Imbalanced-learn (SMOTE) · Plotly</span>
-    </div>
-    """,
+    '<div class="app-footer">'
+    '<span>An Intelligent System for Insider Threat Detection Using Machine Learning</span>'
+    '<span>Streamlit &middot; Scikit-learn &middot; Imbalanced-learn (SMOTE) &middot; Plotly</span>'
+    '</div>',
     unsafe_allow_html=True,
 )
